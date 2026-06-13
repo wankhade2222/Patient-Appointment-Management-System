@@ -18,8 +18,6 @@ import org.springframework.web.bind.annotation.*;
  
 import java.util.List;
 
-@CrossOrigin (origins = "*")
-
 @RestController
 
 @RequestMapping("/payments")
@@ -34,11 +32,21 @@ public class PaymentController {
 
     }
  
-    // ------- Create Order --------
+    // — Create Order ——————————————————————————————————————————
+ 
+    /**
 
-     // Creates a Razorpay order and put it in the database.
+     * POST /payments/order/create
 
-     // Amount is in paise (₹500 = 50000). Currency defaults to INR
+     * Body: { "appointmentId": 1, "amount": 50000, "currency": "INR" }
+
+     *
+
+     * Creates a Razorpay order and persists it in the database.
+
+     * Amount is in paise (₹500 = 50000). Currency defaults to "INR".
+
+     */
 
     @PostMapping("/order/create")
 
@@ -50,9 +58,17 @@ public class PaymentController {
 
     }
  
-    // ---------- Get Order Details --------
+    // — Get Order Details —————————————————————————————————————
  
-     // Fetches payment details by Razorpay order ID (e.g. order_xxxxxxxxxxxxxxx).
+    /**
+
+     * GET /payments/order/{orderId}
+
+     *
+
+     * Fetches payment details by Razorpay order ID (e.g. order_xxxxxxxxxxxxxxx).
+
+     */
 
     @GetMapping("/order/{orderId}")
 
@@ -62,11 +78,19 @@ public class PaymentController {
 
     }
  
-    // -------- Checkout Page ---------
+    // — Checkout Page —————————————————————————————————————————
  
-     // Returns structured payment details for the given appointment.
+    /**
 
-     // Must create an order first via POST /payments/order/create.
+     * GET /payments/checkout/{appointmentId}
+
+     *
+
+     * Returns structured payment details for the given appointment.
+
+     * Must create an order first via POST /payments/order/create.
+
+     */
 
     @GetMapping(value = "/checkout/{appointmentId}", produces = MediaType.TEXT_HTML_VALUE)
 
@@ -76,11 +100,27 @@ public class PaymentController {
 
     }
  
-    // -------- Store & Verify Payment --------
+    // — Store & Verify Payment ————————————————————————————————
  
-     //POST /payments/store
+    /**
 
-     //Verifies the Razorpay signature and stores the payment result.
+     * POST /payments/store
+
+     * Body: {
+
+     *   "razorpay_order_id":   "order_xxx",
+
+     *   "razorpay_payment_id": "pay_xxx",
+
+     *   "razorpay_signature":  "xxx"
+
+     * }
+
+     *
+
+     * Verifies the Razorpay signature and stores the payment result.
+
+     */
 
     @PostMapping("/store")
 
@@ -90,9 +130,17 @@ public class PaymentController {
 
     }
  
-    // -------- Payment History -----------
+    // — Payment History ———————————————————————————————————————
  
-    //Retrieves all payment records of a patient, ordered newest first.
+    /**
+
+     * GET /payments/history/{patientId}
+
+     *
+
+     * Retrieves all payment records for a patient, ordered newest first.
+
+     */
 
     @GetMapping("/history/{patientId}")
 
@@ -101,41 +149,36 @@ public class PaymentController {
         return ResponseEntity.ok(paymentService.getPaymentHistory(patientId));
 
     }
-
-
-    @GetMapping("/doctor/{doctorId}")
-
-    public ResponseEntity<List<PaymentResponse>> getPaymentsByDoctor(@PathVariable Long doctorId) {
-
-        return ResponseEntity.ok(paymentService.getPaymentsByDoctorId(doctorId));
-
-    }
-
-// --- Refund Endpoint ---
-
-    @PostMapping("/refund/{paymentId}")
-
-    public ResponseEntity<PaymentResponse> refundPayment(
-
-            @PathVariable String paymentId,
-
-            @RequestBody(required = false) RefundRequest refundRequest) {
  
-        String reason = (refundRequest != null) ? refundRequest.getReason() : null;
+    // — Razorpay Key Config ——————————————————————————————————
 
-        return ResponseEntity.ok(paymentService.refundPayment(paymentId, reason));
+    @GetMapping("/config")
+
+    public ResponseEntity<java.util.Map<String, String>> getConfig() {
+
+        return ResponseEntity.ok(java.util.Map.of("key", paymentService.getRazorpayKeyId()));
 
     }
  
-    // Simple DTO for request body
+    // — Record Failed Payment —————————————————————————————————
 
-    public static class RefundRequest {
+    @PostMapping("/failed")
 
-        private String reason;
+    public ResponseEntity<PaymentResponse> recordFailedPayment(@RequestBody java.util.Map<String, String> payload) {
 
-        public String getReason() { return reason; }
+        String orderId = payload.get("razorpay_order_id");
 
-        public void setReason(String reason) { this.reason = reason; }
+        return ResponseEntity.ok(paymentService.recordFailedPayment(orderId));
+
+    }
+ 
+    // — Process Refund ————————————————————————————————————————
+
+    @PostMapping("/refund")
+
+    public ResponseEntity<PaymentResponse> refundPayment(@RequestBody com.example.patientapp.dto.RefundRequest request) {
+
+        return ResponseEntity.ok(paymentService.refundPayment(request));
 
     }
 

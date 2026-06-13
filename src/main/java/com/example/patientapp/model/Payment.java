@@ -29,8 +29,8 @@ public class Payment {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
  
-    // --- Refund fields ---
-    private String refundId;          // Razorpay refund ID
-    private String refundReason;      // Reason provided for refund
-    private LocalDateTime refundedAt; // Timestamp when refund was processed
+//    // --- Refund fields ---
+//    private String refundId;          // Razorpay refund ID
+//    private String refundReason;      // Reason provided for refund
+//    private LocalDateTime refundedAt; // Timestamp when refund was processed
 }

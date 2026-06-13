@@ -6,7 +6,11 @@ import com.example.patientapp.dto.PaymentCallbackRequest;
 
 import com.example.patientapp.dto.PaymentResponse;
 
+import com.example.patientapp.dto.RefundRequest;
+
 import com.example.patientapp.model.Appointment;
+
+import com.example.patientapp.model.AppointmentStatus;
 
 import com.example.patientapp.model.Payment;
 
@@ -44,6 +48,8 @@ public class PaymentService {
 
     private final AppointmentRepository appointmentRepository;
 
+    private final AppointmentService appointmentService;
+
     private final RazorpayClient razorpayClient;
 
     @Value("${razorpay.key.id}")
@@ -58,29 +64,39 @@ public class PaymentService {
 
                           AppointmentRepository appointmentRepository,
 
+                          AppointmentService appointmentService,
+
                           RazorpayClient razorpayClient) {
 
         this.paymentRepository = paymentRepository;
 
         this.appointmentRepository = appointmentRepository;
 
+        this.appointmentService = appointmentService;
+
         this.razorpayClient = razorpayClient;
 
     }
 
-    // ----- Create Razorpay Order ------
+    // — Create Razorpay Order —
 
-    // Creates a Razorpay order for the given appointment and persists it.
+    /**
 
-      //Steps:
+     * Creates a Razorpay order for the given appointment and persists it.
 
-       //1. Find the appointment by ID
+     *
 
-       //2. Build a Razorpay order request with amount, currency, receipt
+     * Steps:
 
-       //3. Call Razorpay API to create the order
+     *  1. Find the appointment by ID
 
-       //4. Save the Payment entity with status CREATED
+     *  2. Build a Razorpay order request with amount, currency, receipt
+
+     *  3. Call Razorpay API to create the order
+
+     *  4. Save the Payment entity with status CREATED
+
+     */
 
     public PaymentResponse createOrder(CreateOrderRequest req) {
 
@@ -148,9 +164,13 @@ public class PaymentService {
 
     }
 
-    // ----- Get Order Details -----
+    // — Get Order Details —
 
-     // Fetches payment details by Razorpay order ID.
+    /**
+
+     * Fetches payment details by Razorpay order ID.
+
+     */
 
     public PaymentResponse getOrderByOrderId(String orderId) {
 
@@ -162,12 +182,15 @@ public class PaymentService {
 
     }
 
-     // ----- Checkout HTML Page -----
+    // — Checkout HTML Page —
 
+    /**
 
-     // Returns an HTML page embedding Razorpay checkout.js for the given appointment.
+     * Returns an HTML page embedding Razorpay checkout.js for the given appointment.
 
-     // This page opens the Razorpay payment dialog when loaded in a browser.
+     * This page opens the Razorpay payment dialog when loaded in a browser.
+
+     */
 
     public String getCheckoutPage(Long appointmentId) {
 
@@ -297,17 +320,23 @@ public class PaymentService {
 
     }
 
-     // — Store & Verify Payment —
+    // — Store & Verify Payment —
 
-     //Verifies the Razorpay payment signature and updates payment status.
+    /**
 
-     //Steps:
+     * Verifies the Razorpay payment signature and updates payment status.
 
-     //1. Find the payment by Razorpay order ID
+     *
 
-     //2. Verify the HMAC SHA256 signature using Razorpay SDK utility
+     * Steps:
 
-     //3. Update payment status to PAID (or FAILED if verification fails)
+     *  1. Find the payment by Razorpay order ID
+
+     *  2. Verify the HMAC SHA256 signature using Razorpay SDK utility
+
+     *  3. Update payment status to PAID (or FAILED if verification fails)
+
+     */
 
     public PaymentResponse storePayment(PaymentCallbackRequest req) {
 
@@ -316,42 +345,82 @@ public class PaymentService {
                 .orElseThrow(() -> new RuntimeException(
 
                         "Payment not found for order: " + req.getRazorpay_order_id()));
- 
+
+        Appointment appointment = payment.getAppointment();
+
         try {
 
-            // Case 1: Razorpay did not send paymentId or signature → FAILED
+            // Verify the signature using Razorpay SDK utility
 
-            if (req.getRazorpay_payment_id() == null || req.getRazorpay_signature() == null) {
+            JSONObject attributes = new JSONObject();
 
-                payment.setStatus(PaymentStatus.FAILED);
+            attributes.put("razorpay_order_id", req.getRazorpay_order_id());
 
-            } else {
+            attributes.put("razorpay_payment_id", req.getRazorpay_payment_id());
 
-                // Case 2: Verify signature
+            attributes.put("razorpay_signature", req.getRazorpay_signature());
 
-                JSONObject attributes = new JSONObject();
+            boolean isValid = Utils.verifyPaymentSignature(attributes, razorpayKeySecret);
 
-                attributes.put("razorpay_order_id", req.getRazorpay_order_id());
+            if (isValid) {
 
-                attributes.put("razorpay_payment_id", req.getRazorpay_payment_id());
+                // Check if the slot is still available before confirming booking
 
-                attributes.put("razorpay_signature", req.getRazorpay_signature());
- 
-                boolean isValid = Utils.verifyPaymentSignature(attributes, razorpayKeySecret);
- 
-                if (isValid) {
+                List<java.time.LocalTime> availableSlots = appointmentService.getAvailableSlots(
+
+                        appointment.getDoctor().getDoctorId(), appointment.getAppointmentDate());
+
+                if (!availableSlots.contains(appointment.getTimeSlot())) {
+
+                    // Auto-refund payment since slot was taken in the meantime
+
+                    try {
+
+                        JSONObject refundRequest = new JSONObject();
+
+                        razorpayClient.payments.refund(req.getRazorpay_payment_id(), refundRequest);
+
+                    } catch (Exception refundEx) {
+
+                        System.err.println("Auto-refund failed: " + refundEx.getMessage());
+
+                    }
+
+                    payment.setStatus(PaymentStatus.FAILED);
 
                     payment.setRazorpayPaymentId(req.getRazorpay_payment_id());
 
                     payment.setRazorpaySignature(req.getRazorpay_signature());
 
-                    payment.setStatus(PaymentStatus.PAID);
+                    payment.setUpdatedAt(LocalDateTime.now());
 
-                } else {
+                    paymentRepository.save(payment);
+ 
+                    appointment.setStatus(AppointmentStatus.FAILED);
 
-                    payment.setStatus(PaymentStatus.FAILED);
+                    appointmentRepository.save(appointment);
+ 
+                    throw new RuntimeException("This time slot has already been booked and paid for by another patient. A refund has been automatically initiated.");
 
                 }
+ 
+                payment.setRazorpayPaymentId(req.getRazorpay_payment_id());
+
+                payment.setRazorpaySignature(req.getRazorpay_signature());
+
+                payment.setStatus(PaymentStatus.PAID);
+
+                appointment.setStatus(AppointmentStatus.BOOKED);
+
+                appointmentRepository.save(appointment);
+
+            } else {
+
+                payment.setStatus(PaymentStatus.FAILED);
+
+                appointment.setStatus(AppointmentStatus.FAILED);
+
+                appointmentRepository.save(appointment);
 
             }
 
@@ -359,21 +428,99 @@ public class PaymentService {
 
             payment.setStatus(PaymentStatus.FAILED);
 
+            appointment.setStatus(AppointmentStatus.FAILED);
+
+            appointmentRepository.save(appointment);
+
         }
- 
+
         payment.setUpdatedAt(LocalDateTime.now());
 
         return PaymentResponse.from(paymentRepository.save(payment));
 
     }
  
+    // — Record Failed Payment —
 
+    public PaymentResponse recordFailedPayment(String orderId) {
 
-    // ------ Payment History -----
+        Payment payment = paymentRepository.findByRazorpayOrderId(orderId)
 
-     // Returns all payments for a patient, ordered newest first.
+                .orElseThrow(() -> new RuntimeException("Payment not found for order: " + orderId));
+ 
+        if (payment.getStatus() == PaymentStatus.CREATED) {
 
-     // Traverses: Payment -> Appointment -> Patient via the JPA relationship.
+            payment.setStatus(PaymentStatus.FAILED);
+
+            payment.setUpdatedAt(LocalDateTime.now());
+
+            paymentRepository.save(payment);
+ 
+            Appointment appointment = payment.getAppointment();
+
+            appointment.setStatus(AppointmentStatus.FAILED);
+
+            appointmentRepository.save(appointment);
+
+        }
+
+        return PaymentResponse.from(payment);
+
+    }
+ 
+    // — Process Refund —
+
+    public PaymentResponse refundPayment(RefundRequest req) {
+
+        Payment payment = paymentRepository.findById(req.getPaymentId())
+
+                .orElseThrow(() -> new RuntimeException("Payment not found with ID: " + req.getPaymentId()));
+ 
+        if (payment.getStatus() != PaymentStatus.PAID) {
+
+            throw new RuntimeException("Only successful (PAID) payments can be refunded.");
+
+        }
+ 
+        try {
+
+            JSONObject refundRequest = new JSONObject();
+
+            // Call Razorpay API to issue the refund
+
+            razorpayClient.payments.refund(payment.getRazorpayPaymentId(), refundRequest);
+ 
+            payment.setStatus(PaymentStatus.REFUNDED);
+
+            payment.setUpdatedAt(LocalDateTime.now());
+
+            paymentRepository.save(payment);
+ 
+            Appointment appointment = payment.getAppointment();
+
+            appointment.setStatus(AppointmentStatus.CANCELED);
+
+            appointmentRepository.save(appointment);
+ 
+            return PaymentResponse.from(payment);
+ 
+        } catch (RazorpayException e) {
+
+            throw new RuntimeException("Failed to process refund: " + e.getMessage());
+
+        }
+
+    }
+
+    // — Payment History —
+
+    /**
+
+     * Returns all payments for a patient, ordered newest first.
+
+     * Traverses: Payment -> Appointment -> Patient via the JPA relationship.
+
+     */
 
     public List<PaymentResponse> getPaymentHistory(Long patientId) {
 
@@ -386,91 +533,14 @@ public class PaymentService {
                 .collect(Collectors.toList());
 
     }
+ 
+    // — Razorpay Key Configuration —
 
+    public String getRazorpayKeyId() {
 
-// ------ Doctor Payment View -----
-
-    public List<PaymentResponse> getPaymentsByDoctorId(Long doctorId) {
-
-        return paymentRepository.findByAppointment_Doctor_DoctorIdOrderByCreatedAtDesc(doctorId)
-
-                .stream()
-
-                .map(PaymentResponse::from)
-
-                .collect(Collectors.toList());
+        return razorpayKeyId;
 
     }
 
-
-// ------ Refund Payment ------
-
-    //
-
-    // Steps:
-
-    // 1. Fetch the Razorpay payment using paymentId
-
-    // 2. Build refund request (amount + reason)
-
-    // 3. Call Razorpay refund API
-
-    // 4. Update DB with refund details and status REFUNDED
-
-    // 5. Return PaymentResponse
-
-    //
-
-    public PaymentResponse refundPayment(String paymentId, String reason) {
-
-        try {
-
-            // Fetch payment from Razorpay
-
-            com.razorpay.Payment razorpayPayment = razorpayClient.payments.fetch(paymentId);
- 
-            // Build refund request
-
-            JSONObject refundRequest = new JSONObject();
-
-            refundRequest.put("payment_id", paymentId);
-
-            refundRequest.put("amount", ((Number) razorpayClient.payments.fetch(paymentId).get("amount")).intValue());
-
-// cast properly
-
-            refundRequest.put("notes", new JSONObject().put("reason", reason != null ? reason : "No reason provided"));
- 
-            // Call Razorpay refund API
-
-            com.razorpay.Refund refund = razorpayClient.refunds.create(refundRequest);
- 
-            // Update DB
-
-            Payment paymentEntity = paymentRepository.findByRazorpayPaymentId(paymentId)
-
-                    .orElseThrow(() -> new RuntimeException("Payment not found: " + paymentId));
- 
-            paymentEntity.setStatus(PaymentStatus.REFUNDED);
-
-            paymentEntity.setUpdatedAt(LocalDateTime.now());
-
-            paymentEntity.setRefundId(refund.get("id"));
-
-            paymentEntity.setRefundReason(reason);
-
-            paymentEntity.setRefundedAt(LocalDateTime.now());
- 
-            return PaymentResponse.from(paymentRepository.save(paymentEntity));
- 
-        } catch (Exception e) {
-
-            throw new RuntimeException("Refund failed: " + e.getMessage(), e);
-
-        }
-
-    }
- 
- 
 }
  

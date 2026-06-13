@@ -203,7 +203,7 @@ if (loginForm) {
 
         setTimeout(() => {
           if (result.role === 'ADMIN')
-            window.location.href = 'admin_appointments.html';
+            window.location.href = 'admin_dashboard.html';
           else if (result.role === 'DOCTOR')
             window.location.href = 'doctor_dashboard.html';
           else
