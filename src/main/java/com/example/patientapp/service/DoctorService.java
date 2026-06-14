@@ -3,6 +3,7 @@ package com.example.patientapp.service;
 import com.example.patientapp.dto.DoctorScheduleResponse;
 import com.example.patientapp.model.BlockedSlot;
 import com.example.patientapp.model.Doctor;
+import com.example.patientapp.model.DoctorStatus;
 import com.example.patientapp.repository.AppointmentRepository;
 import com.example.patientapp.repository.BlockedSlotRepository;
 import com.example.patientapp.repository.DoctorRepository;
@@ -32,7 +33,7 @@ public class DoctorService {
 
     // — List & add —
 
-    public List<Doctor> getAllDoctors() { return doctorRepository.findAll(); }
+    public List<Doctor> getAllDoctors() { return doctorRepository.findByStatus(DoctorStatus.APPROVED); }
 
     public Doctor addDoctor(Doctor doctor) { return doctorRepository.save(doctor); }
 

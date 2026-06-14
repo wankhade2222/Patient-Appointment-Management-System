@@ -38,4 +38,13 @@ public class Doctor {
 
     @JsonIgnore
     private String password;
+    
+
+ // ✅ Simple — Hibernate will add this column
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private DoctorStatus status = DoctorStatus.PENDING;
+
+    
+    
 }

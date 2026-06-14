@@ -4,6 +4,7 @@ import com.example.patientapp.dto.LoginRequest;
 import com.example.patientapp.dto.RegisterRequest;
 import com.example.patientapp.model.Admin;
 import com.example.patientapp.model.Doctor;
+import com.example.patientapp.model.DoctorStatus;
 import com.example.patientapp.model.Patient;
 import com.example.patientapp.model.Role;
 import com.example.patientapp.repository.AdminRepository;
@@ -58,6 +59,12 @@ public class AuthService {
     }
 
     private Doctor registerDoctor(RegisterRequest req) {
+    	
+    	// ✅ Check duplicate email
+        if (doctorRepository.existsByEmail(req.getEmail())) {
+            throw new RuntimeException("Email already registered");
+        }
+ 
         Doctor d = new Doctor();
         d.setName(req.getName());
         d.setEmail(req.getEmail());
@@ -124,12 +131,21 @@ public class AuthService {
                 session.setAttribute("role", "DOCTOR");
                 session.setAttribute("name", d.getName());
                 session.setAttribute("email", d.getEmail());
-
+                
+                if (DoctorStatus.PENDING.equals(d.getStatus())) {
+                    throw new RuntimeException("Your registration is pending admin approval. Please try again later.");
+                }
+                if (DoctorStatus.REJECTED.equals(d.getStatus())) {
+                    throw new RuntimeException("Your registration request has been rejected by the administrator.");
+                }
+                
                 Map<String, Object> map = new HashMap<>();
                 map.put("id",    d.getDoctorId());
                 map.put("name",  d.getName());
                 map.put("email", d.getEmail());
                 map.put("role",  "DOCTOR");
+                
+                
                 yield map;
             }
 

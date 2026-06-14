@@ -44,7 +44,6 @@
     .stat-card .stat-label { font-size: 0.82rem; color: #6b7280; font-weight: 500; }
 
     /* ── Tabs ── */
-    .nav-tabs { border-bottom: 2px solid #e5e7eb; }
     .nav-tabs .nav-link {
       border: none; font-weight: 600; color: #6b7280;
       padding: 10px 20px; border-radius: 10px 10px 0 0;
@@ -82,9 +81,34 @@
     .badge-admin { background: #ede9fe; color: #7c3aed; }
     .badge-doctor { background: #dbeafe; color: #1d4ed8; }
     .badge-patient { background: #d1fae5; color: #059669; }
-    .badge-pending { background: #fef3c7; color: #d97706; }
-    .badge-approved { background: #d1fae5; color: #059669; }
-    .badge-rejected { background: #fee2e2; color: #dc2626; }
+
+
+    .badge-payment {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    }
+
+    .status-paid {
+    background: #d1fae5;
+    color: #059669;
+    }
+
+    .status-failed {
+    background: #fee2e2;
+    color: #dc2626;
+    }
+
+    .status-refunded {
+    background: #e0e7ff;
+    color: #4338ca;
+    }
+
+    .status-pending {
+    background: #fef3c7;
+    color: #d97706;
+    }
 
     /* ── Action Buttons ── */
     .btn-action {
@@ -96,12 +120,6 @@
     .btn-edit:hover { background: #1a56db; color: #fff; }
     .btn-delete { background: #fee2e2; color: #dc2626; }
     .btn-delete:hover { background: #dc2626; color: #fff; }
-    .btn-approve { background: #d1fae5; color: #059669; }
-    .btn-approve:hover { background: #059669; color: #fff; }
-    .btn-reject { background: #fee2e2; color: #dc2626; }
-    .btn-reject:hover { background: #dc2626; color: #fff; }
-    .btn-revoke { background: #fef3c7; color: #d97706; }
-    .btn-revoke:hover { background: #d97706; color: #fff; }
 
     /* ── Search Bar ── */
     .search-box {
@@ -122,8 +140,6 @@
     .log-delete { background: #fee2e2; color: #dc2626; }
     .log-update { background: #fef3c7; color: #d97706; }
     .log-create { background: #d1fae5; color: #059669; }
-    .log-approve { background: #d1fae5; color: #059669; }
-    .log-reject { background: #fee2e2; color: #dc2626; }
 
     /* ── Modal ── */
     .modal-content { border: none; border-radius: 16px; }
@@ -139,55 +155,6 @@
       display: flex; align-items: center; justify-content: center;
       padding: 60px; color: #6b7280;
     }
-
-    /* ── Filter Group ── */
-    .filter-btn-group .btn {
-      border-radius: 8px; font-size: 0.82rem;
-      font-weight: 600; padding: 6px 16px;
-    }
-    .filter-btn-group .btn.active {
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-
-    /* ── Pending Pulse ── */
-    .pending-pulse {
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
-    }
-
-    /* ── Quick Nav Links ── */
-    .quick-nav {
-      display: flex; gap: 8px; flex-wrap: wrap;
-    }
-    .quick-nav a {
-      padding: 6px 14px; border-radius: 8px;
-      font-size: 0.82rem; font-weight: 600;
-      text-decoration: none; transition: 0.2s;
-      background: #f3f4f6; color: #374151;
-    }
-    .quick-nav a:hover {
-      background: #1a56db; color: #fff;
-    }
-    .quick-nav a.active-link {
-      background: #1a56db; color: #fff;
-    }
-
-    /* ── Doctor Detail in Approval ── */
-    .doctor-detail-card {
-      background: #f9fafb; border-radius: 12px;
-      padding: 20px; border: 1px solid #e5e7eb;
-    }
-    .detail-item {
-      display: flex; justify-content: space-between;
-      padding: 8px 0; border-bottom: 1px solid #f3f4f6;
-      font-size: 0.88rem;
-    }
-    .detail-item:last-child { border-bottom: none; }
-    .detail-item .label { color: #6b7280; font-weight: 500; }
-    .detail-item .value { font-weight: 600; color: #1f2937; }
   </style>
 </head>
 <body>
@@ -195,20 +162,10 @@
   <!-- ===== NAVBAR ===== -->
   <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
     <div class="container">
-      <a class="navbar-brand" href="admin_dashboard.html">
-        <i class="bi bi-hospital"></i> MediCare
-      </a>
+      <a class="navbar-brand" href="#"><i class="bi bi-hospital"></i> MediCare</a>
       <div class="d-flex align-items-center gap-3">
-        <div class="quick-nav d-none d-md-flex">
-          <a href="admin_dashboard.html" class="active-link">
-            <i class="bi bi-speedometer2"></i> Dashboard
-          </a>
-          <a href="admin_appointments.html">
-            <i class="bi bi-calendar2-week"></i> Appointments
-          </a>
-        </div>
         <span class="badge bg-primary rounded-pill px-3 py-2">
-          <i class="bi bi-shield-lock"></i> Admin
+          <i class="bi bi-shield-lock"></i> Admin Panel
         </span>
         <div class="d-flex align-items-center gap-2">
           <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
@@ -232,12 +189,12 @@
     <!-- Page Header -->
     <div class="page-header mb-4">
       <h2><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
-      <p class="text-muted mb-0">Manage patients, doctors, admins, approvals, and view system logs.</p>
+      <p class="text-muted mb-0">Manage patients, doctors, admins and view system logs.</p>
     </div>
 
     <!-- ===== STAT CARDS ===== -->
-    <div class="row g-3 mb-4">
-      <div class="col-xl-2 col-lg-4 col-md-6">
+    <div class="row g-3 mb-4 stats-row">
+      <div class="col-lg-2 col-md-4 col-sm-6">
         <div class="card stat-card p-3" onclick="switchTab('patients-tab')">
           <div class="d-flex align-items-center gap-3">
             <div class="icon-box" style="background:#dbeafe;color:#1d4ed8;">
@@ -250,7 +207,7 @@
           </div>
         </div>
       </div>
-      <div class="col-xl-2 col-lg-4 col-md-6">
+      <div class="col-lg-2 col-md-4 col-sm-6">
         <div class="card stat-card p-3" onclick="switchTab('doctors-tab')">
           <div class="d-flex align-items-center gap-3">
             <div class="icon-box" style="background:#d1fae5;color:#059669;">
@@ -263,46 +220,20 @@
           </div>
         </div>
       </div>
-      <div class="col-xl-2 col-lg-4 col-md-6">
-        <div class="card stat-card p-3" onclick="switchTab('approvals-tab')">
-          <div class="d-flex align-items-center gap-3">
-            <div class="icon-box pending-pulse" style="background:#fef3c7;color:#d97706;">
-              <i class="bi bi-person-exclamation"></i>
-            </div>
-            <div>
-              <div class="stat-value" id="statPending">—</div>
-              <div class="stat-label">Pending</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-xl-2 col-lg-4 col-md-6">
+      <div class="col-lg-2 col-md-4 col-sm-6">
         <div class="card stat-card p-3" onclick="switchTab('admins-tab')">
           <div class="d-flex align-items-center gap-3">
             <div class="icon-box" style="background:#ede9fe;color:#7c3aed;">
               <i class="bi bi-shield-fill-check"></i>
             </div>
             <div>
-              <div class="stat-value" id="statAdmins">—</div>
-              <div class="stat-label">Admins</div>
+              <div class="stat-value" id="statPendingDoctors">—</div>
+              <div class="stat-label">Doctor Verification</div>
             </div>
           </div>
         </div>
       </div>
-      <div class="col-xl-2 col-lg-4 col-md-6">
-        <div class="card stat-card p-3" onclick="window.location.href='admin_appointments.html'">
-          <div class="d-flex align-items-center gap-3">
-            <div class="icon-box" style="background:#e0f2fe;color:#0284c7;">
-              <i class="bi bi-calendar2-check"></i>
-            </div>
-            <div>
-              <div class="stat-value" id="statAppointments">—</div>
-              <div class="stat-label">Appointments</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-xl-2 col-lg-4 col-md-6">
+      <div class="col-lg-2 col-md-4 col-sm-6">
         <div class="card stat-card p-3" onclick="switchTab('logs-tab')">
           <div class="d-flex align-items-center gap-3">
             <div class="icon-box" style="background:#fef3c7;color:#d97706;">
@@ -310,12 +241,42 @@
             </div>
             <div>
               <div class="stat-value" id="statLogs">—</div>
-              <div class="stat-label">Logs</div>
+              <div class="stat-label">Activity Logs</div>
             </div>
           </div>
         </div>
       </div>
+      <!-- ✅ NEW: APPOINTMENTS -->
+        <div class="col-lg-2 col-md-4 col-sm-6">
+        <div class="card stat-card p-3" onclick="switchTab('appointments-tab')">
+            <div class="d-flex align-items-center gap-3">
+            <div class="icon-box" style="background:#e0f2fe;color:#0284c7;">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div>
+                <div class="stat-value" id="statAppointments">—</div>
+                <div class="stat-label">Appointments</div>
+            </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- ✅ NEW: PAYMENTS -->
+        <div class="col-lg-2 col-md-4 col-sm-6">
+        <div class="card stat-card p-3" onclick="switchTab('payments-tab')">
+            <div class="d-flex align-items-center gap-3">
+            <div class="icon-box" style="background:#dcfce7;color:#16a34a;">
+                <i class="bi bi-credit-card"></i>
+            </div>
+            <div>
+                <div class="stat-value" id="statPayments">—</div>
+                <div class="stat-label">Payments</div>
+            </div>
+            </div>
+        </div>
+        </div>
     </div>
+    
 
     <!-- ===== TABS ===== -->
     <ul class="nav nav-tabs mb-0" id="mainTabs" role="tablist">
@@ -332,16 +293,9 @@
         </button>
       </li>
       <li class="nav-item">
-        <button class="nav-link" id="approvals-tab" data-bs-toggle="tab"
-                data-bs-target="#approvalsPane" type="button" role="tab">
-          <i class="bi bi-person-check"></i> Doctor Approvals
-          <span class="badge bg-danger ms-1" id="pendingBadge" style="display:none;">0</span>
-        </button>
-      </li>
-      <li class="nav-item">
         <button class="nav-link" id="admins-tab" data-bs-toggle="tab"
-                data-bs-target="#adminsPane" type="button" role="tab">
-          <i class="bi bi-shield-check"></i> Admins
+                data-bs-target="#pendingDoctorsPane" type="button" role="tab">
+          <i class="bi bi-shield-check"></i> Doctor Verification
         </button>
       </li>
       <li class="nav-item">
@@ -350,6 +304,19 @@
           <i class="bi bi-journal-text"></i> Activity Logs
         </button>
       </li>
+      <li class="nav-item">
+        <button class="nav-link" id="appointments-tab" data-bs-toggle="tab"
+                data-bs-target="#appointmentsPane" type="button">
+            <i class="bi bi-calendar-check"></i> Appointments
+        </button>
+        </li>
+
+        <li class="nav-item">
+        <button class="nav-link" id="payments-tab" data-bs-toggle="tab"
+                data-bs-target="#paymentsPane" type="button">
+            <i class="bi bi-credit-card"></i> Payments
+        </button>
+        </li>
     </ul>
 
     <!-- ===== TAB CONTENT ===== -->
@@ -372,16 +339,17 @@
                     <th>Name</th>
                     <th>Email</th>
                     <th>Phone</th>
-                    <th>Gender</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="patientsBody">
-                  <tr><td colspan="6">
-                    <div class="loading-container">
-                      <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
-                    </div>
-                  </td></tr>
+                  <tr>
+                    <td colspan="6">
+                      <div class="loading-container">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
+                      </div>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -408,75 +376,17 @@
                     <th>Phone</th>
                     <th>Specialization</th>
                     <th>Availability</th>
-                    <th>Status</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="doctorsBody">
-                  <tr><td colspan="8">
-                    <div class="loading-container">
-                      <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
-                    </div>
-                  </td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ───── DOCTOR APPROVALS TAB ───── -->
-      <div class="tab-pane fade" id="approvalsPane" role="tabpanel">
-        <div class="card">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-              <h5 class="fw-bold mb-0">
-                <i class="bi bi-person-check-fill text-warning"></i> Doctor Approvals
-              </h5>
-              <div class="d-flex gap-2 align-items-center">
-                <div class="btn-group filter-btn-group" role="group">
-                  <button class="btn btn-warning btn-sm active" id="filterPending"
-                          onclick="loadDoctorsByStatus('PENDING', this)">
-                    <i class="bi bi-hourglass-split"></i> Pending
-                    <span class="badge bg-white text-warning ms-1" id="filterPendingCount">0</span>
-                  </button>
-                  <button class="btn btn-outline-success btn-sm" id="filterApproved"
-                          onclick="loadDoctorsByStatus('APPROVED', this)">
-                    <i class="bi bi-check-circle"></i> Approved
-                    <span class="badge bg-success bg-opacity-10 text-success ms-1" id="filterApprovedCount">0</span>
-                  </button>
-                  <button class="btn btn-outline-danger btn-sm" id="filterRejected"
-                          onclick="loadDoctorsByStatus('REJECTED', this)">
-                    <i class="bi bi-x-circle"></i> Rejected
-                    <span class="badge bg-danger bg-opacity-10 text-danger ms-1" id="filterRejectedCount">0</span>
-                  </button>
-                </div>
-                <input type="text" class="form-control search-box"
-                       placeholder="🔍 Search..." onkeyup="filterTable('approvalsTable', this.value)"
-                       style="max-width:200px;">
-              </div>
-            </div>
-
-            <div class="table-responsive">
-              <table class="table" id="approvalsTable">
-                <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Doctor</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Specialization</th>
-                    <th>Availability</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <td colspan="7">
+                      <div class="loading-container">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
+                      </div>
+                    </td>
                   </tr>
-                </thead>
-                <tbody id="approvalsBody">
-                  <tr><td colspan="8">
-                    <div class="loading-container">
-                      <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
-                    </div>
-                  </td></tr>
                 </tbody>
               </table>
             </div>
@@ -484,38 +394,48 @@
         </div>
       </div>
 
-      <!-- ───── ADMINS TAB ───── -->
-      <div class="tab-pane fade" id="adminsPane" role="tabpanel">
-        <div class="card">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="fw-bold mb-0"><i class="bi bi-shield-fill-check" style="color:#7c3aed;"></i> All Admins</h5>
-              <input type="text" class="form-control search-box"
-                     placeholder="🔍 Search admins..." onkeyup="filterTable('adminsTable', this.value)">
-            </div>
-            <div class="table-responsive">
-              <table class="table" id="adminsTable">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="adminsBody">
-                  <tr><td colspan="5">
-                    <div class="loading-container">
-                      <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
-                    </div>
-                  </td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+      <!-- ───── PENDING DOCTORS TAB ───── -->
+    <div class="tab-pane fade" id="pendingDoctorsPane" role="tabpanel">
+    <div class="card">
+        <div class="card-body">
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">
+            <i class="bi bi-hourglass-split text-warning"></i> Pending Doctors
+            </h5>
+            <input type="text" class="form-control search-box"
+                placeholder="🔍 Search pending doctors..."
+                onkeyup="filterTable('pendingDoctorsTable', this.value)">
         </div>
-      </div>
+
+        <div class="table-responsive">
+            <table class="table" id="pendingDoctorsTable">
+            <thead>
+                <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Specialization</th>
+                <th>Status</th>
+                <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="pendingDoctorsBody">
+                <tr>
+                <td colspan="7">
+                    <div class="loading-container">
+                    <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
+                    </div>
+                </td>
+                </tr>
+            </tbody>
+            </table>
+        </div>
+
+        </div>
+    </div>
+    </div>
 
       <!-- ───── LOGS TAB ───── -->
       <div class="tab-pane fade" id="logsPane" role="tabpanel">
@@ -533,23 +453,117 @@
                     <th>ID</th>
                     <th>Action</th>
                     <th>Performed By</th>
-                    <th>Entity Type</th>
-                    <th>Entity ID</th>
+                    <th>Target Type</th>
+                    <th>Target ID</th>
                     <th>Timestamp</th>
                   </tr>
                 </thead>
                 <tbody id="logsBody">
-                  <tr><td colspan="6">
-                    <div class="loading-container">
-                      <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
-                    </div>
-                  </td></tr>
+                  <tr>
+                    <td colspan="6">
+                      <div class="loading-container">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
+                      </div>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- ───── APPOINTMENTS TAB ───── -->
+        <div class="tab-pane fade" id="appointmentsPane" role="tabpanel">
+        <div class="card">
+            <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">
+                <i class="bi bi-calendar-check text-primary"></i> Appointments
+                </h5>
+                <input type="text" class="form-control search-box"
+                    placeholder="🔍 Search appointments..."
+                    onkeyup="filterTable('appointmentsTable', this.value)">
+            </div>
+
+            <div class="table-responsive">
+                <table class="table" id="appointmentsTable">
+                <thead>
+                    <tr>
+                    <th>ID</th>
+                    <th>Doctor ID</th>
+                    <th>Patient ID</th>
+                    <th>Date</th>
+                    <th>Time Slot</th>
+                    <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="appointmentsBody">
+                    <tr>
+                    <td colspan="6">
+                        <div class="loading-container">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
+                        </div>
+                    </td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+
+            </div>
+        </div>
+        </div>
+
+        <!-- ───── PAYMENTS TAB ───── -->
+        <div class="tab-pane fade" id="paymentsPane" role="tabpanel">
+        <div class="card">
+            <div class="card-body">
+
+            <!-- Filters + Search -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div class="d-flex gap-2">
+                <button class="btn btn-primary btn-sm">All</button>
+                <button class="btn btn-outline-secondary btn-sm">Successful</button>
+                <button class="btn btn-outline-secondary btn-sm">Failed</button>
+                <button class="btn btn-outline-secondary btn-sm">Refunded</button>
+                </div>
+
+                <input type="text" class="form-control search-box"
+                    placeholder="🔍 Search payments..."
+                    onkeyup="filterTable('paymentsTable', this.value)">
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table" id="paymentsTable">
+                <thead>
+                    <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Appointment</th>
+                    <th>Amount</th>
+                    <th>Payment ID</th>
+                    <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentsBody">
+                    <tr>
+                    <td colspan="7">
+                        <div class="loading-container">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
+                        </div>
+                    </td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+
+            </div>
+        </div>
+        </div>
 
     </div><!-- /tab-content -->
   </div><!-- /container -->
@@ -595,35 +609,6 @@
     </div>
   </div>
 
-  <!-- ===== DOCTOR DETAIL MODAL ===== -->
-  <div class="modal fade" id="doctorDetailModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold mb-0"><i class="bi bi-person-badge text-primary"></i> Doctor Details</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="doctor-detail-card" id="doctorDetailContent"></div>
-        <div class="d-flex gap-2 justify-content-end mt-3" id="doctorDetailActions"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== APPROVAL CONFIRMATION MODAL ===== -->
-  <div class="modal fade" id="approvalModal" tabindex="-1" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content text-center p-4">
-        <div id="approvalIcon" style="font-size:3.5rem;"></div>
-        <h5 class="fw-bold mt-2" id="approvalTitle">Confirm Action</h5>
-        <p class="text-muted" id="approvalMsg">Are you sure?</p>
-        <div class="d-flex gap-2 justify-content-center mt-2">
-          <button class="btn rounded-3 px-4" id="approvalBtn" onclick="executeApproval()">Confirm</button>
-          <button class="btn btn-outline-secondary rounded-3 px-4" data-bs-dismiss="modal">Cancel</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ===== SUCCESS TOAST ===== -->
   <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1080;">
     <div id="successToast" class="toast align-items-center text-bg-success border-0" role="alert">
@@ -649,7 +634,7 @@
 
   <script>
     // ═══════════════════════════════════════════════════
-    //  INIT — Login check
+    //  INIT — Login check & load data
     // ═══════════════════════════════════════════════════
 
     const admin = getLoggedInUser();
@@ -662,10 +647,8 @@
     document.getElementById('avatarInitials').textContent =
       admin.name ? admin.name.split(' ').map(w => w[0]).join('').toUpperCase().substring(0, 2) : 'AD';
 
-    // State
+    // Pending delete info
     let deleteTarget = { type: '', id: null };
-    let approvalTarget = { action: '', id: null, name: '' };
-    let currentApprovalFilter = 'PENDING';
 
     // ═══════════════════════════════════════════════════
     //  ON PAGE LOAD — Fetch all data
@@ -674,11 +657,10 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadPatients();
       loadDoctors();
-      loadAdmins();
+      loadPendingDoctors();
       loadLogs();
-      loadDoctorsByStatus('PENDING');
-      loadDoctorStats();
-      loadAppointmentCount();
+      loadAppointments();
+      //loadPayments();
     });
 
     // ═══════════════════════════════════════════════════
@@ -692,12 +674,17 @@
 
         const patients = await res.json();
         document.getElementById('statPatients').textContent = patients.length;
+
         const tbody = document.getElementById('patientsBody');
 
         if (patients.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6">
-            <div class="empty-state"><i class="bi bi-people"></i><p>No patients registered yet.</p></div>
-          </td></tr>`;
+          tbody.innerHTML = `
+            <tr><td colspan="6">
+              <div class="empty-state">
+                <i class="bi bi-people"></i>
+                <p>No patients registered yet.</p>
+              </div>
+            </td></tr>`;
           return;
         }
 
@@ -707,23 +694,26 @@
             <td>
               <div class="d-flex align-items-center gap-2">
                 <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
-                     style="width:32px;height:32px;font-size:0.75rem;font-weight:700;">${getInitials(p.name)}</div>
+                     style="width:32px;height:32px;font-size:0.75rem;font-weight:700;">
+                  ${getInitials(p.name)}
+                </div>
                 ${p.name || '—'}
               </div>
             </td>
             <td>${p.email || '—'}</td>
             <td>${p.phone || '—'}</td>
-            <td>${p.gender || '—'}</td>
             <td>
-              <button class="btn-action btn-delete" onclick="openDeleteModal('patient', ${p.patientId}, '${esc(p.name)}')">
+              <button class="btn-action btn-delete" onclick="openDeleteModal('patient', ${p.patientId}, '${escapeHtml(p.name)}')">
                 <i class="bi bi-trash"></i> Delete
               </button>
             </td>
           </tr>
         `).join('');
+
       } catch (err) {
         document.getElementById('patientsBody').innerHTML =
           `<tr><td colspan="6" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
+        console.error(err);
       }
     }
 
@@ -738,230 +728,17 @@
 
         const doctors = await res.json();
         document.getElementById('statDoctors').textContent = doctors.length;
+
         const tbody = document.getElementById('doctorsBody');
 
         if (doctors.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8">
-            <div class="empty-state"><i class="bi bi-heart-pulse"></i><p>No doctors registered yet.</p></div>
-          </td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = doctors.map(d => `
-          <tr>
-            <td><strong>#${d.doctorId}</strong></td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center"
-                     style="width:32px;height:32px;font-size:0.75rem;font-weight:700;">${getInitials(d.name)}</div>
-                Dr. ${d.name || '—'}
+          tbody.innerHTML = `
+            <tr><td colspan="7">
+              <div class="empty-state">
+                <i class="bi bi-heart-pulse"></i>
+                <p>No doctors registered yet.</p>
               </div>
-            </td>
-            <td>${d.email || '—'}</td>
-            <td>${d.phone || '—'}</td>
-            <td><span class="badge badge-role badge-doctor">${d.specialization || '—'}</span></td>
-            <td>${fmtAvail(d.availability)}</td>
-            <td>${statusBadge(d.status)}</td>
-            <td>
-              <button class="btn-action btn-delete" onclick="openDeleteModal('doctor', ${d.doctorId}, 'Dr. ${esc(d.name)}')">
-                <i class="bi bi-trash"></i> Delete
-              </button>
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        document.getElementById('doctorsBody').innerHTML =
-          `<tr><td colspan="8" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
-      }
-    }
-
-    // ═══════════════════════════════════════════════════
-    //  LOAD ADMINS — GET /api/admins
-    // ═══════════════════════════════════════════════════
-
-    async function loadAdmins() {
-      try {
-        const res = await authFetch(`${BASE_URL}/admins`);
-        if (!res || !res.ok) throw new Error('Failed to load admins');
-
-        const admins = await res.json();
-        document.getElementById('statAdmins').textContent = admins.length;
-        const tbody = document.getElementById('adminsBody');
-
-        if (admins.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5">
-            <div class="empty-state"><i class="bi bi-shield-check"></i><p>No admins found.</p></div>
-          </td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = admins.map(a => `
-          <tr>
-            <td><strong>#${a.adminId}</strong></td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <div class="rounded-circle d-flex align-items-center justify-content-center"
-                     style="width:32px;height:32px;font-size:0.75rem;font-weight:700;background:#ede9fe;color:#7c3aed;">
-                  ${getInitials(a.name)}
-                </div>
-                ${a.name || '—'}
-                ${a.email === ADMIN_EMAIL ? '<span class="badge bg-primary ms-1" style="font-size:0.65rem;">You</span>' : ''}
-              </div>
-            </td>
-            <td>${a.email || '—'}</td>
-            <td><span class="badge badge-role badge-admin">${a.role || '—'}</span></td>
-            <td>
-              <div class="d-flex gap-1">
-                <button class="btn-action btn-edit" onclick="openEditAdminModal(${a.adminId}, '${esc(a.name)}', '${esc(a.role || '')}')">
-                  <i class="bi bi-pencil"></i> Edit
-                </button>
-                <button class="btn-action btn-delete" onclick="openDeleteModal('admin', ${a.adminId}, '${esc(a.name)}')">
-                  <i class="bi bi-trash"></i> Delete
-                </button>
-              </div>
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        document.getElementById('adminsBody').innerHTML =
-          `<tr><td colspan="5" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
-      }
-    }
-
-    // ═══════════════════════════════════════════════════
-    //  LOAD LOGS — GET /api/admins/logs
-    // ═══════════════════════════════════════════════════
-
-    async function loadLogs() {
-      try {
-        const res = await authFetch(`${BASE_URL}/admins/logs`);
-        if (!res || !res.ok) throw new Error('Failed to load logs');
-
-        const logs = await res.json();
-        document.getElementById('statLogs').textContent = logs.length;
-        const tbody = document.getElementById('logsBody');
-
-        if (logs.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6">
-            <div class="empty-state"><i class="bi bi-journal-text"></i><p>No activity logs yet.</p></div>
-          </td></tr>`;
-          return;
-        }
-
-        logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-
-        tbody.innerHTML = logs.map(log => `
-          <tr>
-            <td>#${log.logId || log.id || '—'}</td>
-            <td><span class="log-action ${logClass(log.action)}">${log.action || '—'}</span></td>
-            <td>${log.performedBy || log.adminEmail || '—'}</td>
-            <td><span class="badge badge-role ${entityBadge(log.entityType)}">${log.entityType || '—'}</span></td>
-            <td><strong>#${log.entityId || '—'}</strong></td>
-            <td>${fmtTime(log.timestamp)}</td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        document.getElementById('logsBody').innerHTML =
-          `<tr><td colspan="6" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
-      }
-    }
-
-    // ═══════════════════════════════════════════════════
-    //  LOAD APPOINTMENT COUNT
-    // ═══════════════════════════════════════════════════
-
-    async function loadAppointmentCount() {
-      try {
-        const res = await authFetch(`${BASE_URL}/appointments`);
-        if (res && res.ok) {
-          const data = await res.json();
-          document.getElementById('statAppointments').textContent = data.length;
-        }
-      } catch (e) {
-        document.getElementById('statAppointments').textContent = '—';
-      }
-    }
-
-    // ═══════════════════════════════════════════════════
-    //  DOCTOR APPROVAL — Stats
-    // ═══════════════════════════════════════════════════
-
-    async function loadDoctorStats() {
-      try {
-        const res = await authFetch(`${BASE_URL}/admins/doctors/stats`);
-        if (!res || !res.ok) return;
-
-        const stats = await res.json();
-        const pending = stats.pending || 0;
-        const approved = stats.approved || 0;
-        const rejected = stats.rejected || 0;
-
-        document.getElementById('statPending').textContent = pending;
-        document.getElementById('filterPendingCount').textContent = pending;
-        document.getElementById('filterApprovedCount').textContent = approved;
-        document.getElementById('filterRejectedCount').textContent = rejected;
-
-        const badge = document.getElementById('pendingBadge');
-        if (pending > 0) {
-          badge.textContent = pending;
-          badge.style.display = 'inline-block';
-        } else {
-          badge.style.display = 'none';
-        }
-      } catch (e) {
-        console.error('Failed to load doctor stats:', e);
-      }
-    }
-
-    // ═══════════════════════════════════════════════════
-    //  DOCTOR APPROVAL — Load by status
-    // ═══════════════════════════════════════════════════
-
-    async function loadDoctorsByStatus(status, btnElement) {
-      currentApprovalFilter = status;
-
-      // Update active button
-      document.querySelectorAll('.filter-btn-group .btn').forEach(b => {
-        b.classList.remove('active', 'btn-warning', 'btn-success', 'btn-danger');
-        b.classList.add(
-          b.id === 'filterPending' ? 'btn-outline-warning' :
-          b.id === 'filterApproved' ? 'btn-outline-success' : 'btn-outline-danger'
-        );
-      });
-
-      if (btnElement) {
-        btnElement.classList.remove('btn-outline-warning', 'btn-outline-success', 'btn-outline-danger');
-        btnElement.classList.add('active',
-          status === 'PENDING' ? 'btn-warning' :
-          status === 'APPROVED' ? 'btn-success' : 'btn-danger'
-        );
-      } else {
-        const defaultBtn = document.getElementById('filterPending');
-        defaultBtn.classList.remove('btn-outline-warning');
-        defaultBtn.classList.add('active', 'btn-warning');
-      }
-
-      const tbody = document.getElementById('approvalsBody');
-      tbody.innerHTML = `<tr><td colspan="8">
-        <div class="loading-container">
-          <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...
-        </div>
-      </td></tr>`;
-
-      try {
-        const res = await authFetch(`${BASE_URL}/admins/doctors/${status.toLowerCase()}`);
-        if (!res || !res.ok) throw new Error('Failed to load doctors');
-
-        const doctors = await res.json();
-
-        if (doctors.length === 0) {
-          const emptyIcons = { PENDING: 'bi-hourglass', APPROVED: 'bi-check-circle', REJECTED: 'bi-x-circle' };
-          tbody.innerHTML = `<tr><td colspan="8">
-            <div class="empty-state">
-              <i class="bi ${emptyIcons[status]}"></i>
-              <p>No ${status.toLowerCase()} doctors found.</p>
-            </div>
-          </td></tr>`;
+            </td></tr>`;
           return;
         }
 
@@ -974,203 +751,248 @@
                      style="width:32px;height:32px;font-size:0.75rem;font-weight:700;">
                   ${getInitials(d.name)}
                 </div>
-                <div>
-                  <div style="font-weight:600;">Dr. ${d.name || '—'}</div>
-                  <div style="font-size:0.72rem;color:#6b7280;">${d.email || ''}</div>
-                </div>
+                  ${d.name || '—'}
               </div>
             </td>
             <td>${d.email || '—'}</td>
             <td>${d.phone || '—'}</td>
             <td><span class="badge badge-role badge-doctor">${d.specialization || '—'}</span></td>
-            <td>${fmtAvail(d.availability)}</td>
-            <td>${statusBadge(d.status)}</td>
+            <td>${formatAvailability(d.availability)}</td>
             <td>
-              <div class="d-flex gap-1 flex-wrap">
-                <button class="btn-action btn-edit" onclick="viewDoctorDetail(${d.doctorId})" title="View Details">
-                  <i class="bi bi-eye"></i>
-                </button>
-                ${d.status === 'PENDING' ? `
-                  <button class="btn-action btn-approve" onclick="openApprovalModal('approve', ${d.doctorId}, '${esc(d.name)}')">
-                    <i class="bi bi-check-lg"></i> Approve
-                  </button>
-                  <button class="btn-action btn-reject" onclick="openApprovalModal('reject', ${d.doctorId}, '${esc(d.name)}')">
-                    <i class="bi bi-x-lg"></i> Reject
-                  </button>
-                ` : ''}
-                ${d.status === 'REJECTED' ? `
-                  <button class="btn-action btn-approve" onclick="openApprovalModal('approve', ${d.doctorId}, '${esc(d.name)}')">
-                    <i class="bi bi-check-lg"></i> Approve
-                  </button>
-                ` : ''}
-                ${d.status === 'APPROVED' ? `
-                  <button class="btn-action btn-revoke" onclick="openApprovalModal('reject', ${d.doctorId}, '${esc(d.name)}')">
-                    <i class="bi bi-slash-circle"></i> Revoke
-                  </button>
-                ` : ''}
-              </div>
+              <button class="btn-action btn-delete" onclick="openDeleteModal('doctor', ${d.doctorId}, 'Dr. ${escapeHtml(d.name)}')">
+                <i class="bi bi-trash"></i> Delete
+              </button>
             </td>
           </tr>
         `).join('');
+
       } catch (err) {
-        tbody.innerHTML =
-          `<tr><td colspan="8" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
+        document.getElementById('doctorsBody').innerHTML =
+          `<tr><td colspan="7" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
+        console.error(err);
       }
     }
 
     // ═══════════════════════════════════════════════════
-    //  VIEW DOCTOR DETAIL
+    //  LOAD Pending doctors — GET /api/admins/pendingdoctors
     // ═══════════════════════════════════════════════════
 
-    async function viewDoctorDetail(id) {
+   async function loadPendingDoctors() {
+        try {
+            const res = await authFetch(`${BASE_URL}/admins/pendingdoctors`);
+            if (!res || !res.ok) throw new Error("Failed to load pending doctors");
+
+            const doctors = await res.json();
+            document.getElementById('statPendingDoctors').textContent = doctors.length;
+            const tbody = document.getElementById("pendingDoctorsBody");
+
+            if (doctors.length === 0) {
+            tbody.innerHTML = `
+                <tr><td colspan="7">
+                <div class="empty-state">
+                    <p>No pending doctors</p>
+                </div>
+                </td></tr>`;
+            return;
+            }
+
+            tbody.innerHTML = doctors.map(d => `
+            <tr>
+                <td><strong>#${d.doctorId}</strong></td>
+                <td>${d.name}</td>
+                <td>${d.email}</td>
+                <td>${d.phone}</td>
+                <td>${d.specialization}</td>
+                <td><span class="badge bg-warning text-dark">${d.status}</span></td>
+                <td>
+                <button class="btn btn-success btn-sm" onclick="approveDoctor(${d.doctorId})">
+                    ✅ Approve
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="rejectDoctor(${d.doctorId})">
+                    ❌ Reject
+                </button>
+                </td>
+            </tr>
+            `).join('');
+
+        } catch (err) {
+            document.getElementById("pendingDoctorsBody").innerHTML =
+            `<tr><td colspan="7" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
+            console.error(err);
+        }
+        }
+    // ═══════════════════════════════════════════════════
+    //  LOAD LOGS — GET /api/admins/logs
+    // ═══════════════════════════════════════════════════
+
+    async function loadLogs() {
       try {
-        const res = await authFetch(`${BASE_URL}/admins/doctors`);
-        if (!res || !res.ok) throw new Error('Failed to load');
+        const res = await authFetch(`${BASE_URL}/admins/logs`);
+        if (!res || !res.ok) throw new Error('Failed to load logs');
 
-        const doctors = await res.json();
-        const d = doctors.find(doc => doc.doctorId === id);
-        if (!d) throw new Error('Doctor not found');
+        const logs = await res.json();
+        document.getElementById('statLogs').textContent = logs.length;
+        
+        const tbody = document.getElementById('logsBody');
 
-        document.getElementById('doctorDetailContent').innerHTML = `
-          <div class="detail-item">
-            <span class="label">Doctor ID</span>
-            <span class="value">#${d.doctorId}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">Name</span>
-            <span class="value">Dr. ${d.name || '—'}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">Email</span>
-            <span class="value">${d.email || '—'}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">Phone</span>
-            <span class="value">${d.phone || '—'}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">Specialization</span>
-            <span class="value">${d.specialization || '—'}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">Availability</span>
-            <span class="value">${fmtAvail(d.availability)}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">Status</span>
-            <span class="value">${statusBadge(d.status)}</span>
-          </div>
-        `;
-
-        const actionsDiv = document.getElementById('doctorDetailActions');
-        if (d.status === 'PENDING') {
-          actionsDiv.innerHTML = `
-            <button class="btn btn-success rounded-3 px-3" onclick="closeDetailAndApprove('approve', ${d.doctorId}, '${esc(d.name)}')">
-              <i class="bi bi-check-circle"></i> Approve
-            </button>
-            <button class="btn btn-danger rounded-3 px-3" onclick="closeDetailAndApprove('reject', ${d.doctorId}, '${esc(d.name)}')">
-              <i class="bi bi-x-circle"></i> Reject
-            </button>
-          `;
-        } else if (d.status === 'REJECTED') {
-          actionsDiv.innerHTML = `
-            <button class="btn btn-success rounded-3 px-3" onclick="closeDetailAndApprove('approve', ${d.doctorId}, '${esc(d.name)}')">
-              <i class="bi bi-check-circle"></i> Approve
-            </button>
-          `;
-        } else if (d.status === 'APPROVED') {
-          actionsDiv.innerHTML = `
-            <button class="btn btn-warning rounded-3 px-3" onclick="closeDetailAndApprove('reject', ${d.doctorId}, '${esc(d.name)}')">
-              <i class="bi bi-slash-circle"></i> Revoke Access
-            </button>
-          `;
-        } else {
-          actionsDiv.innerHTML = '';
+        if (logs.length === 0) {
+          tbody.innerHTML = `
+            <tr><td colspan="6">
+              <div class="empty-state">
+                <i class="bi bi-journal-text"></i>
+                <p>No activity logs yet.</p>
+              </div>
+            </td></tr>`;
+          return;
         }
 
-        new bootstrap.Modal(document.getElementById('doctorDetailModal')).show();
+        // Sort newest first
+        logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        tbody.innerHTML = logs.map(log => `
+          <tr>
+            <td>#${log.logId || log.id || '—'}</td>
+            <td><span class="log-action ${getLogClass(log.action)}">${log.action || '—'}</span></td>
+            <td>${log.performedBy || log.adminEmail || '—'}</td>
+            <td><span class="badge badge-role ${getEntityBadge(log.targetType)}">${log.targetType || '—'}</span></td>
+            <td><strong>#${log.targetId || '—'}</strong></td>
+            <td>${formatTimestamp(log.timestamp)}</td>
+          </tr>
+        `).join('');
+
       } catch (err) {
-        showError(err.message);
+        document.getElementById('logsBody').innerHTML =
+          `<tr><td colspan="6" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
+        console.error(err);
       }
     }
 
-    function closeDetailAndApprove(action, id, name) {
-      bootstrap.Modal.getInstance(document.getElementById('doctorDetailModal')).hide();
-      setTimeout(() => openApprovalModal(action, id, name), 300);
-    }
-
     // ═══════════════════════════════════════════════════
-    //  APPROVAL CONFIRMATION MODAL
+    //  LOAD Appointments — 
     // ═══════════════════════════════════════════════════
 
-    function openApprovalModal(action, id, name) {
-      approvalTarget = { action, id, name };
 
-      if (action === 'approve') {
-        document.getElementById('approvalIcon').innerHTML =
-          '<i class="bi bi-check-circle-fill" style="color:#059669;"></i>';
-        document.getElementById('approvalTitle').textContent = 'Approve Doctor';
-        document.getElementById('approvalMsg').innerHTML =
-          `Approve <strong>Dr. ${name}</strong> (#${id})?<br>
-           <small class="text-muted">They will be able to login and manage appointments.</small>`;
-        document.getElementById('approvalBtn').className = 'btn btn-success rounded-3 px-4';
-        document.getElementById('approvalBtn').innerHTML = '<i class="bi bi-check-lg"></i> Approve';
-      } else {
-        document.getElementById('approvalIcon').innerHTML =
-          '<i class="bi bi-x-circle-fill" style="color:#dc2626;"></i>';
-        document.getElementById('approvalTitle').textContent = 'Reject Doctor';
-        document.getElementById('approvalMsg').innerHTML =
-          `Reject <strong>Dr. ${name}</strong> (#${id})?<br>
-           <small class="text-muted">They will NOT be able to login.</small>`;
-        document.getElementById('approvalBtn').className = 'btn btn-danger rounded-3 px-4';
-        document.getElementById('approvalBtn').innerHTML = '<i class="bi bi-x-lg"></i> Reject';
-      }
+    async function loadAppointments() {
+        AP_URL="http://localhost:8081/api/appointments"
+    try {
+        const res = await authFetch(`${AP_URL}`);
+        if (!res || !res.ok) throw new Error('Failed to load appointments');
+        
+        const appointments = await res.json();
+        document.getElementById('statAppointments').textContent = appointments.length;
+        
+        const tbody = document.getElementById('appointmentsBody');
 
-      new bootstrap.Modal(document.getElementById('approvalModal')).show();
-    }
-
-    async function executeApproval() {
-      const { action, id, name } = approvalTarget;
-      const btn = document.getElementById('approvalBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Processing...';
-
-      try {
-        const url = `${BASE_URL}/admins/doctors/${id}/${action}?adminEmail=${encodeURIComponent(ADMIN_EMAIL)}`;
-        const res = await authFetch(url, { method: 'PUT' });
-
-        if (!res || !res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.message || `Failed to ${action} doctor`);
+        if (appointments.length === 0) {
+        tbody.innerHTML = `
+            <tr><td colspan="6">
+            <div class="empty-state">
+                <i class="bi bi-calendar-check"></i>
+                <p>No appointments found.</p>
+            </div>
+            </td></tr>`;
+        return;
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('approvalModal')).hide();
-        showSuccess(`Dr. ${name} has been ${action === 'approve' ? 'approved ✅' : 'rejected ❌'}`);
+        tbody.innerHTML = appointments.map(a => `
+        <tr>
+            <td><strong>#${a.appointmentId}</strong></td>
+            <td>${a.doctorId || '—'}</td>
+            <td>${a.patientId || '—'}</td>
+            <td>${a.appointmentDate || '—'}</td>
+            <td>${a.timeSlot || '—'}</td>
+            <td>
+            <span class="badge bg-primary">${a.status || 'BOOKED'}</span>
+            </td>
+        </tr>
+        `).join('');
 
-        // Refresh everything
-        loadDoctorsByStatus(currentApprovalFilter);
-        loadDoctors();
-        loadLogs();
-        loadDoctorStats();
-      } catch (err) {
-        showError(err.message);
-      } finally {
-        btn.disabled = false;
-      }
+    } catch (err) {
+        document.getElementById('appointmentsBody').innerHTML =
+        `<tr><td colspan="6" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
+        console.error(err);
+    }
     }
 
+
     // ═══════════════════════════════════════════════════
-    //  DELETE — Generic
+    //  LOAD Payments — GET /api/admins/logs
+    // ═══════════════════════════════════════════════════
+
+    async function loadPayments() {
+        const PAY_URL= "http://localhost:8081/payments/admin/all";
+        try {
+            const res = await authFetch(`${PAY_URL}`);
+            if (!res || !res.ok) throw new Error('Failed to load payments');
+
+            const payments = await res.json();
+            document.getElementById('statPayments').textContent = payments.length;
+
+            const tbody = document.getElementById('paymentsBody');
+
+            if (payments.length === 0) {
+            tbody.innerHTML = `
+                <tr><td colspan="7">
+                <div class="empty-state">
+                    <i class="bi bi-credit-card"></i>
+                    <p>No payments found.</p>
+                </div>
+                </td></tr>`;
+            return;
+            }
+
+            tbody.innerHTML = payments.map(p => `
+            <tr>
+                <td><strong>#${p.id}</strong></td>
+                <td>${formatTimestamp(p.date)}</td>
+                <td>Dr. ${p.doctorName || '—'}</td>
+                <td>Apt #${p.appointmentId || '—'}</td>
+                <td><strong>₹${p.amount || 0}</strong></td>
+                <td>${p.paymentId || '—'}</td>
+                <td>${getPaymentStatusBadge(p.status)}</td>
+            </tr>
+            `).join('');
+
+        } catch (err) {
+            document.getElementById('paymentsBody').innerHTML =
+            `<tr><td colspan="7" class="text-danger text-center">⚠️ ${err.message}</td></tr>`;
+            console.error(err);
+        }
+        }
+
+    function getPaymentStatusBadge(status) {
+        if (!status) return '<span class="badge-payment status-pending">PENDING</span>';
+
+        const s = status.toUpperCase();
+
+        if (s === 'PAID' || s === 'SUCCESS') {
+            return '<span class="badge-payment status-paid">PAID</span>';
+        }
+        if (s === 'FAILED') {
+            return '<span class="badge-payment status-failed">FAILED</span>';
+        }
+        
+            return '<span class="badge-payment status-refunded">REFUNDED</span>';
+        
+        }
+
+    // ═══════════════════════════════════════════════════
+    //  DELETE — DELETE /api/admins/{type}/{id}?adminEmail=
     // ═══════════════════════════════════════════════════
 
     function openDeleteModal(type, id, name) {
       deleteTarget = { type, id };
-      const msgs = {
-        patient: `Delete patient <strong>${name}</strong> (#${id})?<br><small class="text-muted">All their appointments will also be removed.</small>`,
-        doctor:  `Delete <strong>${name}</strong> (#${id})?<br><small class="text-muted">All appointments and blocked slots will be removed.</small>`,
-        admin:   `Delete admin <strong>${name}</strong> (#${id})?<br><small class="text-muted">This action cannot be undone.</small>`
+
+      const messages = {
+        patient: `Delete patient <strong>${name}</strong> (#${id})?<br>
+                  <small class="text-muted">All their appointments will also be removed.</small>`,
+        doctor:  `Delete <strong>${name}</strong> (#${id})?<br>
+                  <small class="text-muted">All appointments and blocked slots will be removed.</small>`,
+        admin:   `Delete admin <strong>${name}</strong> (#${id})?<br>
+                  <small class="text-muted">This action cannot be undone.</small>`
       };
-      document.getElementById('deleteMsg').innerHTML = msgs[type];
+
+      document.getElementById('deleteMsg').innerHTML = messages[type];
       new bootstrap.Modal(document.getElementById('deleteModal')).show();
     }
 
@@ -1181,27 +1003,31 @@
       btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Deleting...';
 
       try {
-        const urls = {
+        const urlMap = {
           patient: `${BASE_URL}/admins/patients/${id}?adminEmail=${encodeURIComponent(ADMIN_EMAIL)}`,
           doctor:  `${BASE_URL}/admins/doctors/${id}?adminEmail=${encodeURIComponent(ADMIN_EMAIL)}`,
           admin:   `${BASE_URL}/admins/${id}?adminEmail=${encodeURIComponent(ADMIN_EMAIL)}`
         };
 
-        const res = await authFetch(urls[type], { method: 'DELETE' });
+        const res = await authFetch(urlMap[type], { method: 'DELETE' });
+
         if (!res || !res.ok) {
           const errData = await res.json().catch(() => ({}));
           throw new Error(errData.message || `Failed to delete ${type}`);
         }
 
         bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
-        showSuccess(`${cap(type)} #${id} deleted successfully!`);
+        showSuccess(`${capitalize(type)} #${id} deleted successfully!`);
 
+        // Reload affected tab + logs
         if (type === 'patient') loadPatients();
-        if (type === 'doctor') { loadDoctors(); loadDoctorsByStatus(currentApprovalFilter); loadDoctorStats(); }
-        if (type === 'admin') loadAdmins();
+        if (type === 'doctor')  loadDoctors();
+        if (type === 'admin')   loadAdmins();
         loadLogs();
+
       } catch (err) {
         showError(err.message);
+        console.error(err);
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-trash"></i> Delete';
@@ -1209,7 +1035,7 @@
     }
 
     // ═══════════════════════════════════════════════════
-    //  EDIT ADMIN — PUT /api/admins/{id}
+    //  EDIT ADMIN — PUT /api/admins/{id}?adminEmail=
     // ═══════════════════════════════════════════════════
 
     function openEditAdminModal(id, name, role) {
@@ -1224,7 +1050,10 @@
       const name = document.getElementById('editAdminName').value.trim();
       const role = document.getElementById('editAdminRole').value.trim();
 
-      if (!name && !role) { showError('Provide a name or role.'); return; }
+      if (!name && !role) {
+        showError('Please provide a name or role to update.');
+        return;
+      }
 
       try {
         const body = {};
@@ -1233,7 +1062,10 @@
 
         const res = await authFetch(
           `${BASE_URL}/admins/${id}?adminEmail=${encodeURIComponent(ADMIN_EMAIL)}`,
-          { method: 'PUT', body: JSON.stringify(body) }
+          {
+            method: 'PUT',
+            body: JSON.stringify(body)
+          }
         );
 
         if (!res || !res.ok) {
@@ -1243,26 +1075,71 @@
 
         bootstrap.Modal.getInstance(document.getElementById('editAdminModal')).hide();
         showSuccess(`Admin #${id} updated successfully!`);
+
         loadAdmins();
         loadLogs();
+
       } catch (err) {
         showError(err.message);
+        console.error(err);
       }
     }
+
+    //approveDoctor
+    async function approveDoctor(id) {
+        try {
+            const res = await authFetch(`${BASE_URL}/admins/doctors/approve/${id}`, {
+            method: "PUT"
+            });
+
+            if (!res.ok) throw new Error("Approval failed");
+
+            alert("✅ Doctor approved");
+
+            loadPendingDoctors();  // refresh pending list
+            loadDoctors();         // refresh approved doctors list
+
+        } catch (err) {
+            alert("❌ " + err.message);
+        }
+        }
+
+
+    //RejectDoctor
+
+    async function rejectDoctor(id) {
+        try {
+            const res = await authFetch(`${BASE_URL}/admins/doctors/reject/${id}`, {
+            method: "PUT"
+            });
+
+            if (!res.ok) throw new Error("Rejection failed");
+
+            alert("❌ Doctor rejected");
+
+            loadPendingDoctors();
+
+        } catch (err) {
+            alert("❌ " + err.message);
+        }
+        }
+
 
     // ═══════════════════════════════════════════════════
     //  UTILITIES
     // ═══════════════════════════════════════════════════
 
     function switchTab(tabId) {
-      new bootstrap.Tab(document.getElementById(tabId)).show();
+      const tab = new bootstrap.Tab(document.getElementById(tabId));
+      tab.show();
     }
 
     function filterTable(tableId, query) {
       const rows = document.querySelectorAll(`#${tableId} tbody tr`);
       const q = query.toLowerCase();
       rows.forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(q) ? '' : 'none';
       });
     }
 
@@ -1271,56 +1148,50 @@
       return name.split(' ').map(w => w[0]).join('').toUpperCase().substring(0, 2);
     }
 
-    function esc(str) {
+    function escapeHtml(str) {
       if (!str) return '';
       return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
 
-    function cap(str) {
+    function capitalize(str) {
       return str.charAt(0).toUpperCase() + str.slice(1);
     }
 
-    function fmtAvail(avail) {
+    function formatAvailability(avail) {
       if (!avail) return '<span class="text-muted">Not set</span>';
       try {
-        const p = JSON.parse(avail);
-        return `<span class="text-success fw-semibold"><i class="bi bi-clock"></i> ${p.startTime} – ${p.endTime}</span>`;
-      } catch { return '<span class="text-muted">Invalid</span>'; }
+        const parsed = JSON.parse(avail);
+        return `<span class="text-success fw-semibold">
+                  <i class="bi bi-clock"></i> ${parsed.startTime} – ${parsed.endTime}
+                </span>`;
+      } catch {
+        return '<span class="text-muted">Invalid</span>';
+      }
     }
 
-    function fmtTime(ts) {
+    function formatTimestamp(ts) {
       if (!ts) return '—';
-      return new Date(ts).toLocaleString('en-IN', {
+      const date = new Date(ts);
+      return date.toLocaleString('en-IN', {
         day: 'numeric', month: 'short', year: 'numeric',
         hour: '2-digit', minute: '2-digit', hour12: true
       });
     }
 
-    function statusBadge(status) {
-      const map = {
-        'PENDING':  '<span class="badge badge-pending"><i class="bi bi-hourglass-split"></i> Pending</span>',
-        'APPROVED': '<span class="badge badge-approved"><i class="bi bi-check-circle-fill"></i> Approved</span>',
-        'REJECTED': '<span class="badge badge-rejected"><i class="bi bi-x-circle-fill"></i> Rejected</span>'
-      };
-      return map[status] || `<span class="badge bg-secondary">${status || '—'}</span>`;
-    }
-
-    function logClass(action) {
+    function getLogClass(action) {
       if (!action) return '';
       if (action.includes('DELETE')) return 'log-delete';
       if (action.includes('UPDATE')) return 'log-update';
       if (action.includes('CREATE')) return 'log-create';
-      if (action.includes('APPROVE')) return 'log-approve';
-      if (action.includes('REJECT')) return 'log-reject';
       return '';
     }
 
-    function entityBadge(type) {
+    function getEntityBadge(type) {
       if (!type) return '';
       const t = type.toUpperCase();
       if (t === 'PATIENT') return 'badge-patient';
-      if (t === 'DOCTOR') return 'badge-doctor';
-      if (t === 'ADMIN') return 'badge-admin';
+      if (t === 'DOCTOR')  return 'badge-doctor';
+      if (t === 'ADMIN')   return 'badge-admin';
       return '';
     }
 
