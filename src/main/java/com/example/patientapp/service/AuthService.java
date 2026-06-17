@@ -1,5 +1,6 @@
 package com.example.patientapp.service;
 
+import com.example.patientapp.config.PasswordConfig;
 import com.example.patientapp.dto.LoginRequest;
 import com.example.patientapp.dto.RegisterRequest;
 import com.example.patientapp.model.Admin;
@@ -25,12 +26,17 @@ public class AuthService {
     private final DoctorRepository doctorRepository;
     private final AdminRepository adminRepository;
 
+    private final PasswordConfig passwordConfig;
+
+
     public AuthService(PatientRepository patientRepository,
                        DoctorRepository doctorRepository,
-                       AdminRepository adminRepository) {
+                       AdminRepository adminRepository,
+                       PasswordConfig passwordConfig) {
         this.patientRepository = patientRepository;
         this.doctorRepository = doctorRepository;
         this.adminRepository = adminRepository;
+        this.passwordConfig = passwordConfig;
     }
 
     // — Register (NO CHANGES) —
@@ -50,7 +56,7 @@ public class AuthService {
         Patient p = new Patient();
         p.setName(req.getName());
         p.setEmail(req.getEmail());
-        p.setPassword(req.getPassword());
+        p.setPassword(passwordConfig.encode(req.getPassword()));      
         p.setPhone(req.getPhone());
         p.setAddress(req.getAddress());
         p.setDob(req.getDob());
@@ -68,13 +74,18 @@ public class AuthService {
         Doctor d = new Doctor();
         d.setName(req.getName());
         d.setEmail(req.getEmail());
-        d.setPassword(req.getPassword());
+        d.setPassword(passwordConfig.encode(req.getPassword()));
         d.setPhone(req.getPhone());
         d.setSpecialization(req.getSpecialization());
+        d.setExperience(req.getExperience());
+        d.setRole(Role.DOCTOR);
+        
+        
         if (req.getStartTime() != null && req.getEndTime() != null) {
             d.setAvailability(buildAvailabilityJson(
                     req.getStartTime(), req.getEndTime()));
         }
+        
         return doctorRepository.save(d);
     }
 
@@ -82,7 +93,7 @@ public class AuthService {
         Admin a = new Admin();
         a.setName(req.getName());
         a.setEmail(req.getEmail());
-        a.setPassword(req.getPassword());
+        a.setPassword(passwordConfig.encode(req.getPassword()));
         a.setRole(req.getAdminRole());
         return adminRepository.save(a);
     }
@@ -101,7 +112,7 @@ public class AuthService {
                         .orElseThrow(() -> new RuntimeException(
                                 "No patient found with email: " + req.getEmail()));
 
-                if (!p.getPassword().equals(req.getPassword())) {
+                if (!passwordConfig.matches(req.getPassword(), p.getPassword())) {
                     throw new RuntimeException("Incorrect password");
                 }
 
@@ -123,7 +134,7 @@ public class AuthService {
                         .orElseThrow(() -> new RuntimeException(
                                 "No doctor found with email: " + req.getEmail()));
 
-                if (!d.getPassword().equals(req.getPassword())) {
+                if (!passwordConfig.matches(req.getPassword(), d.getPassword())) {
                     throw new RuntimeException("Incorrect password");
                 }
 
@@ -154,7 +165,7 @@ public class AuthService {
                         .orElseThrow(() -> new RuntimeException(
                                 "No admin found with email: " + req.getEmail()));
 
-                if (!a.getPassword().equals(req.getPassword())) {
+                if (!passwordConfig.matches(req.getPassword(), a.getPassword())) {
                     throw new RuntimeException("Incorrect password");
                 }
 

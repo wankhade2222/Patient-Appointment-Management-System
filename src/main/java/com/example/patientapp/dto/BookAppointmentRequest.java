@@ -25,10 +25,10 @@ import jakarta.validation.constraints.NotNull;
 public class BookAppointmentRequest {
 
 //	@NotNull(message = "Patient ID is required")
-    private Long      patientId;
+    private Long patientId;
     
     @NotNull(message = "Doctor ID is required")
-    private Long      doctorId;
+    private Long doctorId;
     
  
     @NotNull(message = "Appointment date is required")

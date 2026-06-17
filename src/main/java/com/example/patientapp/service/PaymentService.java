@@ -1,7 +1,8 @@
 package com.example.patientapp.service;
 
 import com.example.patientapp.dto.CreateOrderRequest;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.example.patientapp.dto.PaymentCallbackRequest;
 
 import com.example.patientapp.dto.PaymentResponse;
@@ -540,6 +541,20 @@ public class PaymentService {
 
         return razorpayKeyId;
 
+    }
+    
+    
+    public List<PaymentResponse> getAllPaymentsForAdmin() {
+        // Fetch all elements from the repository
+        // Passing Pageable.unpaged() pulls all records in a single execution block
+        Page<Payment> paymentsPage =
+                paymentRepository.findAllPaymentsForAdmin(Pageable.unpaged());
+        
+        // Map the entities to DTO wrappers and collect them directly into a flat List
+        return paymentsPage.getContent()
+                           .stream()
+                           .map(PaymentResponse::from)
+                           .collect(java.util.stream.Collectors.toList());
     }
 
 }

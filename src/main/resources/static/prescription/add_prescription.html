@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Prescription</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style3.css">
+</head>
+<body>
+ 
+  <div id="global-navbar"></div>
+ 
+  <div class="container py-4">
+    <div class="page-header mb-4">
+      <h2><i class="bi bi-file-earmark-medical"></i> Create New Prescription</h2>
+    </div>
+ 
+    <form id="prescriptionForm" onsubmit="handleSubmit(event)" novalidate>
+      <div class="row g-4">
+        
+        <div class="col-12">
+          <div class="card p-4">
+            <h5 class="card-title mb-3"><i class="bi bi-person-bounding-box"></i> Patient Case Information</h5>
+            <div class="row g-3">
+              
+              <div class="col-md-3">
+                <label class="form-label">Doctor ID</label>
+                <input type="text" id="doctorId" class="form-control bg-light" readonly>
+              </div>
+              
+              <div class="col-md-3">
+                <label class="form-label">Doctor Name</label>
+                <input type="text" id="doctorName" class="form-control bg-light" readonly>
+              </div>
+              
+              <div class="col-md-3">
+                <label class="form-label">Patient Name</label>
+                <input type="text" id="patientName" class="form-control bg-light" readonly>
+              </div>
+              
+              <div class="col-md-3">
+                <label class="form-label">Diagnosis</label>
+                <input type="text" id="diagnosis" class="form-control" placeholder="Primary Diagnosis Status">
+                <div class="invalid-feedback">Diagnosis must be at least 5 characters long.</div>
+              </div>
+              
+              <div class="col-12 mt-3">
+                <label class="form-label">Remarks</label>
+                <textarea id="remarks" class="form-control" rows="4" placeholder="Enter clinical observations, instructions, or doctor remarks... (Optional)"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+   
+        <div class="col-12">
+          <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="card-title m-0"><i class="bi bi-capsule"></i> Medication Schedule</h5>
+              <button type="button" class="btn btn-secondary-theme btn-sm px-3" onclick="addMedicineRow()">
+                <i class="bi bi-plus-lg"></i> Add Medicine
+              </button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-borderless align-middle" id="medicinesTable">
+                <thead>
+                  <tr class="border-bottom">
+                    <th style="width: 25%;">Medicine Name</th>
+                    <th style="width: 15%;">Duration (Days)</th>
+                    <th style="width: 25%;">Dosing Schedule</th>
+                    <th style="width: 25%;">Special Instructions</th>
+                    <th style="width: 10%;" class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="medicineContainer"></tbody>
+              </table>
+            </div>
+
+            <div id="successAlert" class="alert alert-success d-none py-2 px-3 mt-3 mb-0 text-center small" role="alert" style="max-width: 350px; margin-left: auto;">
+              <i class="bi bi-check-circle-fill me-2"></i> Prescription added successfully.
+            </div>
+
+            <div class="border-top pt-4 mt-3 d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-secondary-theme px-4" onclick="resetForm()">Cancel</button>
+              <button type="submit" id="submitBtn" class="btn btn-primary-theme px-5">Submit</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </form>
+  </div>
+
+  <script src="navbar.js"></script>
+  <script>
+    const API_BASE_URL = "http://localhost:8081/api/prescriptions";
+    let contextualAppointmentId = null; 
+
+    function addMedicineRow() {
+      const container = document.getElementById('medicineContainer');
+      const rowId = 'row_' + Date.now();
+      const tr = document.createElement('tr');
+      tr.id = rowId;
+      tr.className = "border-bottom";
+      tr.innerHTML = `
+        <td>
+          <input type="text" class="form-control medicineName" placeholder="e.g., Dolo">
+          <div class="invalid-feedback">Medicine name must be at least 3 characters.</div>
+        </td>
+        <td>
+          <input type="number" class="form-control numberOfDays" placeholder="Days" min="1">
+          <div class="invalid-feedback">Duration must be at least 1 day.</div>
+        </td>
+        <td>
+          <div class="checkbox-container">
+            <div class="checkbox-group px-1">
+              <div class="form-check"><input class="form-check-input morning-chk" type="checkbox" checked><label class="form-check-label small">Morning</label></div>
+              <div class="form-check"><input class="form-check-input afternoon-chk" type="checkbox" checked><label class="form-check-label small">Noon</label></div>
+              <div class="form-check"><input class="form-check-input night-chk" type="checkbox" checked><label class="form-check-label small">Night</label></div>
+            </div>
+            <div class="text-danger small mt-1 d-none schedule-error-msg" style="font-size: 0.825rem;">Select at least one option.</div>
+          </div>
+        </td>
+        <td><input type="text" class="form-control instructions" placeholder="e.g., After food (Optional)"></td>
+        <td class="text-center">
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeMedicineRow('${rowId}')"><i class="bi bi-trash3"></i></button>
+        </td>
+      `;
+      container.appendChild(tr);
+    }
+
+    function removeMedicineRow(id) {
+      const rowsCount = document.querySelectorAll('#medicineContainer tr').length;
+      if(rowsCount > 1) { 
+        document.getElementById(id).remove(); 
+      } else { 
+        alert("Prescriptions require a minimum of one medication allocation row."); 
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('prescriptionForm').reset();
+      document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      document.querySelectorAll('.schedule-error-msg').forEach(el => el.classList.add('d-none'));
+      document.getElementById('successAlert').classList.add('d-none');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      addMedicineRow();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      contextualAppointmentId = urlParams.get('appointmentId'); 
+      const sessionData = localStorage.getItem("loggedInDoctor");
+
+      if (!contextualAppointmentId || !sessionData) {
+        alert("Appointment data not found");
+        window.location.href = "../login.html";
+        return;
+      }
+
+      const activeDoctor = JSON.parse(sessionData);
+      const doctorId = activeDoctor.doctorId || activeDoctor.id;
+
+      document.getElementById('doctorId').value = doctorId;
+      document.getElementById('doctorName').value = "Dr. " + (activeDoctor.name || "Doctor Name");
+
+      try {
+        const response = await fetch(`http://localhost:8081/api/doctors/${doctorId}/schedule/today`);
+        if (!response.ok) throw new Error("Doctors Schedule data not found in the database");
+        
+        const todayAppointments = await response.json();
+        
+        const match = todayAppointments.find(app => 
+          String(app.appointmentId || app.id) === String(contextualAppointmentId)
+        );
+
+        if (match) {
+          document.getElementById('patientName').value = match.patientName || (match.patient ? match.patient.name : "N/A");
+        } else {
+          document.getElementById('patientName').value = "N/A mismatch names";
+        }
+      } catch (err) {
+        console.error("error getting appointments are: ", err);
+        document.getElementById('patientName').value = "cannot get patient profile details";
+      }
+    });
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+      
+      document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      document.querySelectorAll('.schedule-error-msg').forEach(el => el.classList.add('d-none'));
+
+      let isFormValid = true;
+
+      const diagnosisInput = document.getElementById('diagnosis');
+      const diagnosisValue = diagnosisInput.value.trim();
+      if (diagnosisValue.length < 5) {
+        diagnosisInput.classList.add('is-invalid');
+        isFormValid = false;
+      }
+      
+      const rows = document.querySelectorAll('#medicineContainer tr');
+      const itemsPayload = [];
+
+      rows.forEach(row => {
+        const nameInput = row.querySelector('.medicineName');
+        const durationInput = row.querySelector('.numberOfDays');
+        const scheduleError = row.querySelector('.schedule-error-msg');
+        
+        const medicineNameVal = nameInput.value.trim();
+        const durationVal = parseInt(durationInput.value, 10);
+        
+        const isMorningChecked = row.querySelector('.morning-chk').checked;
+        const isAfternoonChecked = row.querySelector('.afternoon-chk').checked;
+        const isNightChecked = row.querySelector('.night-chk').checked;
+
+        if (medicineNameVal.length < 3) {
+          nameInput.classList.add('is-invalid');
+          isFormValid = false;
+        }
+
+        if (isNaN(durationVal) || durationVal < 1) {
+          durationInput.classList.add('is-invalid');
+          isFormValid = false;
+        }
+
+        if (!isMorningChecked && !isAfternoonChecked && !isNightChecked) {
+          scheduleError.classList.remove('d-none');
+          isFormValid = false;
+        }
+
+        if (isFormValid) {
+          itemsPayload.push({
+            medicineName: medicineNameVal,
+            instructions: row.querySelector('.instructions').value.trim(),
+            morning: isMorningChecked,
+            numberOfDays: durationVal,
+            afternoon: isAfternoonChecked,
+            night: isNightChecked
+          });
+        }
+      });
+
+      if (!isFormValid) {
+        const firstInvalidElement = document.querySelector('.is-invalid, .schedule-error-msg:not(.d-none)');
+        if (firstInvalidElement) {
+          firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      const prescriptionBody = {
+        diagnosis: diagnosisValue,
+        remarks: document.getElementById('remarks').value.trim(),
+        items: itemsPayload
+      };
+
+      const targetDoctorId = document.getElementById('doctorId').value;
+      const targetRequestUrl = `${API_BASE_URL}?doctorId=${targetDoctorId}&appointmentId=${contextualAppointmentId}`;
+
+      try {
+        const response = await fetch(targetRequestUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(prescriptionBody)
+        });
+
+        if (!response.ok) {
+          const rawExceptionResponse = await response.text();
+          let parsedMessage = "Server validation checkpoint error.";
+          try {
+            const jsonErr = JSON.parse(rawExceptionResponse);
+            if (jsonErr.message) parsedMessage = jsonErr.message;
+          } catch(e) {
+            if (rawExceptionResponse) parsedMessage = rawExceptionResponse;
+          }
+          throw new Error(parsedMessage);
+        }
+
+        const savedPrescriptionRecord = await response.json();
+        
+        // --- Minimal Success Feedback Mechanism ---
+        const alertBanner = document.getElementById('successAlert');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        submitBtn.disabled = true; // Prevent double submission
+        alertBanner.classList.remove('d-none'); // Reveal minimal inline banner
+        
+        // Wait 1.5 seconds so the user notes the completion, then transition pages
+        setTimeout(() => {
+          window.location.href = `view_prescription.html?id=${savedPrescriptionRecord.prescriptionId}`;
+        }, 1500);
+
+      } catch (error) {
+        console.error("Error submitting the data is :", error);
+        alert(`Failed to complete save: ${error.message}`);
+      }
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

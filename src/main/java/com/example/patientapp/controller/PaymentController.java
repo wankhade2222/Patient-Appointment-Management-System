@@ -165,11 +165,8 @@ public class PaymentController {
     @PostMapping("/failed")
 
     public ResponseEntity<PaymentResponse> recordFailedPayment(@RequestBody java.util.Map<String, String> payload) {
-
         String orderId = payload.get("razorpay_order_id");
-
         return ResponseEntity.ok(paymentService.recordFailedPayment(orderId));
-
     }
  
     // — Process Refund ————————————————————————————————————————
@@ -177,9 +174,12 @@ public class PaymentController {
     @PostMapping("/refund")
 
     public ResponseEntity<PaymentResponse> refundPayment(@RequestBody com.example.patientapp.dto.RefundRequest request) {
-
         return ResponseEntity.ok(paymentService.refundPayment(request));
-
+    }
+    
+    @GetMapping("/admin/all")
+    public ResponseEntity<java.util.List<PaymentResponse>> getAllPaymentsForAdmin() {
+        return ResponseEntity.ok(paymentService.getAllPaymentsForAdmin());
     }
 
 }

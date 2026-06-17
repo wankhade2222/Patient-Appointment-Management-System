@@ -85,4 +85,9 @@ public class PatientController {
     public ResponseEntity<List<AppointmentResponse>> getUpcomingAppointments(@PathVariable Long id) {
         return ResponseEntity.ok(patientService.getUpcomingAppointments(id));
     }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<Patient> getPatient(@PathVariable Long id) {
+        return ResponseEntity.ok(patientService.getPatientById(id));
+    }  
 }

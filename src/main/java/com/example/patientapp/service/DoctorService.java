@@ -7,6 +7,8 @@ import com.example.patientapp.model.DoctorStatus;
 import com.example.patientapp.repository.AppointmentRepository;
 import com.example.patientapp.repository.BlockedSlotRepository;
 import com.example.patientapp.repository.DoctorRepository;
+import com.example.patientapp.repository.PrescriptionRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -22,20 +24,29 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final AppointmentRepository appointmentRepository;
     private final BlockedSlotRepository blockedSlotRepository;
+    private final PrescriptionRepository prescriptionRepository;
+    
 
     public DoctorService(DoctorRepository doctorRepository,
                          AppointmentRepository appointmentRepository,
-                         BlockedSlotRepository blockedSlotRepository) {
+                         BlockedSlotRepository blockedSlotRepository,
+                         PrescriptionRepository prescriptionRepository) {
         this.doctorRepository = doctorRepository;
         this.appointmentRepository = appointmentRepository;
         this.blockedSlotRepository = blockedSlotRepository;
+        this.prescriptionRepository=prescriptionRepository;
     }
 
     // — List & add —
 
     public List<Doctor> getAllDoctors() { return doctorRepository.findByStatus(DoctorStatus.APPROVED); }
 
-    public Doctor addDoctor(Doctor doctor) { return doctorRepository.save(doctor); }
+    public Doctor addDoctor(Doctor doctor) {
+    	if (doctorRepository.existsByEmail(doctor.getEmail())) {
+            throw new RuntimeException("Email address is already registered. Please use a different one.");
+        }
+        return doctorRepository.save(doctor);
+    }
 
     // — Availability —
 
@@ -69,7 +80,12 @@ public class DoctorService {
         return appointmentRepository
                 .findByDoctor_DoctorIdAndAppointmentDateOrderByTimeSlotAsc(doctorId, LocalDate.now())
                 .stream()
-                .map(DoctorScheduleResponse::from)
+                .map(appointment -> {
+                    DoctorScheduleResponse response = DoctorScheduleResponse.from(appointment);
+                    boolean hasPrescription = prescriptionRepository.existsByAppointmentAppointmentId(appointment.getAppointmentId());
+                    response.setHasPrescription(hasPrescription);
+                    return response;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -98,7 +114,7 @@ public class DoctorService {
      * Throws if the slot is already blocked (the DB unique constraint also
      * enforces this at the database level as a safety net).
      */
-    public BlockedSlot blockSlot(Long doctorId, LocalDate date, LocalTime timeSlot) {
+    public BlockedSlot blockSlot(Long doctorId, LocalDate date, LocalTime timeSlot, String reason) {
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new RuntimeException("Doctor not found: " + doctorId));
 
@@ -125,6 +141,7 @@ public class DoctorService {
         blocked.setDoctor(doctor);
         blocked.setBlockedDate(date);
         blocked.setTimeSlot(timeSlot);
+        blocked.setReason(reason);
         return blockedSlotRepository.save(blocked);
     }
     
@@ -132,7 +149,14 @@ public class DoctorService {
     
     
     
-    
+    public List<BlockedSlot> getTodayBlockedSlots(Long doctorId) {
+        if (!doctorRepository.existsById(doctorId)) {
+            throw new RuntimeException("Doctor not found: " + doctorId);
+        }
+        LocalDate today = LocalDate.now();
+        // Fixed method structure syntax to match your entity field mapping hierarchy
+        return blockedSlotRepository.findByDoctor_DoctorIdAndBlockedDate(doctorId, today);
+    }
     
     
 

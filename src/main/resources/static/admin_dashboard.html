@@ -660,7 +660,7 @@
       loadPendingDoctors();
       loadLogs();
       loadAppointments();
-      //loadPayments();
+      loadPayments();
     });
 
     // ═══════════════════════════════════════════════════
@@ -927,7 +927,7 @@
 
             const payments = await res.json();
             document.getElementById('statPayments').textContent = payments.length;
-
+			console.log(payments);
             const tbody = document.getElementById('paymentsBody');
 
             if (payments.length === 0) {
@@ -940,11 +940,11 @@
                 </td></tr>`;
             return;
             }
-
+			
             tbody.innerHTML = payments.map(p => `
             <tr>
-                <td><strong>#${p.id}</strong></td>
-                <td>${formatTimestamp(p.date)}</td>
+                <td><strong>#${p.paymentId}</strong></td>
+                <td>${formatTimestamp(p.updatedAt)}</td>
                 <td>Dr. ${p.doctorName || '—'}</td>
                 <td>Apt #${p.appointmentId || '—'}</td>
                 <td><strong>₹${p.amount || 0}</strong></td>
@@ -959,6 +959,9 @@
             console.error(err);
         }
         }
+		
+		
+	
 
     function getPaymentStatusBadge(status) {
         if (!status) return '<span class="badge-payment status-pending">PENDING</span>';

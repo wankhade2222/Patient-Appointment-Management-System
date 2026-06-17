@@ -39,6 +39,11 @@ public class Doctor {
     @JsonIgnore
     private String password;
     
+    private Integer experience; 
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.DOCTOR;
 
  // ✅ Simple — Hibernate will add this column
     @Enumerated(EnumType.STRING)

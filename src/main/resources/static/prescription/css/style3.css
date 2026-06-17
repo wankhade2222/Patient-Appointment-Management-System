@@ -1,0 +1,168 @@
+/* ===== Global Theme Settings ===== */
+body {
+    background-color: #f0f2f5;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+ 
+/* ===== Navbar ===== */
+.navbar-brand {
+    font-weight: 700;
+    color: #1a56db !important;
+    font-size: 1.4rem;
+}
+.navbar-brand i {
+    font-size: 1.5rem;
+}
+ 
+/* ===== Page Header ===== */
+.page-header h2 {
+    font-weight: 700;
+    color: #1a56db;
+    font-size: 1.6rem;
+}
+.breadcrumb-item a {
+    color: #6b7280;
+    text-decoration: none;
+}
+.breadcrumb-item.active {
+    color: #1a56db;
+}
+ 
+/* ===== Card Styles ===== */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.card-title {
+    font-weight: 700;
+    color: #1e3a5f;
+    font-size: 1.1rem;
+}
+ 
+/* ===== Form Styles ===== */
+.form-label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+}
+.form-select, .form-control {
+    border-radius: 8px;
+    border: 1.5px solid #d1d5db;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+}
+.form-select:focus, .form-control:focus {
+    border-color: #1a56db;
+    box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+}
+ 
+/* ===== Checkboxes and Dynamic Tables ===== */
+.checkbox-group {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    height: 100%;
+}
+.form-check-input:checked {
+    background-color: #1a56db;
+    border-color: #1a56db;
+}
+.table th {
+    font-weight: 600;
+    color: #4b5563;
+    background-color: #f9fafb;
+}
+.table td {
+    vertical-align: middle;
+}
+ 
+/* ===== Action Buttons ===== */
+.btn-primary-theme {
+    background: #1a56db;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+.btn-primary-theme:hover {
+    background: #1e40af;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(26, 86, 219, 0.3);
+}
+.btn-secondary-theme {
+    border: 1.5px solid #d1d5db;
+    background: #fff;
+    color: #374151;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.btn-secondary-theme:hover {
+    border-color: #1a56db;
+    background: #eff6ff;
+    color: #1a56db;
+}
+ 
+/* ===== Receipt Style Layout Elements ===== */
+.receipt-timestamp {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #6b7280;
+    background-color: #f3f4f6;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-family: 'Courier New', Courier, monospace;
+}
+.view-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.view-value {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+/* ===== Secondary Theme Button & Icon Styles ===== */
+.btn-secondary-theme {
+    border: 1.5px solid #d1d5db;
+    background: #fff;
+    color: #374151;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-secondary-theme:hover {
+    border-color: #1a56db;
+    background: #eff6ff;
+    color: #1a56db;
+}
+
+/* Framework utility class emulation for standalone icons inside the button */
+.btn-secondary-theme .me-1 {
+    margin-right: 0.25rem !important;
+}
+
+/* Framework utility class emulation for small button adjustments */
+.btn-sm.btn-secondary-theme {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    border-radius: 6px;
+}

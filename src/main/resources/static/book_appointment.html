@@ -105,6 +105,30 @@
     .slots-loading { text-align: center; padding: 20px; color: #6b7280; }
     .no-slots { text-align: center; padding: 20px; color: #ef4444; font-weight: 500; }
 
+    /* Doctor display field */
+    .doctor-display {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1a56db;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .doctor-display i { font-size: 1.1rem; }
+    .doctor-spec-badge {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #6b7280;
+      background: #f3f4f6;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-left: auto;
+    }
+
     /* Payment status overlay */
     #paymentOverlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55);
@@ -181,17 +205,22 @@
       <div class="col-lg-8 mb-4">
         <div class="card p-4">
 
+          <!-- DOCTOR NAME (read-only, auto-filled from dashboard card) -->
           <div class="mb-3">
-            <label class="form-label">Select Doctor <span class="text-danger">*</span></label>
-            <select class="form-select" id="docSelect" onchange="onDoctorOrDateChange()">
-              <option value="">— Choose Doctor —</option>
-            </select>
-            <div class="field-error" id="docError"><i class="bi bi-exclamation-circle"></i> Please select a doctor.</div>
+            <label class="form-label">Selected Doctor <span class="text-danger">*</span></label>
+            <div class="doctor-display" id="doctorDisplay">
+              <i class="bi bi-person-circle"></i>
+              <span id="doctorNameText">Loading doctor...</span>
+              <span class="doctor-spec-badge" id="doctorSpecBadge"></span>
+            </div>
+            <div class="field-error" id="docError">
+              <i class="bi bi-exclamation-circle"></i> No doctor selected. Please go back and choose a doctor.
+            </div>
           </div>
 
           <div class="mb-3">
             <label class="form-label">Choose Date <span class="text-danger">*</span></label>
-            <input type="date" class="form-control" id="aptDate" onchange="onDoctorOrDateChange()">
+            <input type="date" class="form-control" id="aptDate" onchange="onDateChange()">
             <div class="field-error" id="dateError"><i class="bi bi-exclamation-circle"></i> Please select a future date.</div>
           </div>
 
@@ -199,7 +228,7 @@
             <label class="form-label">Available Time Slots <span class="text-danger">*</span></label>
             <div id="timeSlots">
               <p class="text-muted" style="font-size:0.85rem;">
-                Select a doctor and date to see available slots.
+                Select a date to see available slots.
               </p>
             </div>
             <div class="field-error" id="slotError"><i class="bi bi-exclamation-circle"></i> Please select a time slot.</div>
@@ -319,13 +348,19 @@
 
   <script>
     // ═══════════════════════════════════════════════════
+    //  CONFIG
+    // ═══════════════════════════════════════════════════
+   // const BASE_URL = 'http://localhost:8081/api';
+
+    // ═══════════════════════════════════════════════════
     //  INIT — Login check
     // ═══════════════════════════════════════════════════
     const user = getLoggedInUser();
     if (!user) { window.location.href = 'login.html'; }
 
     let selectedTimeSlot = '';
-    let doctorsList = [];
+    let selectedDoctor = null;       // Holds the doctor object from API
+    let selectedDoctorId = null;     // Holds the doctorId from URL
     let currentAppointmentId = null;
     let currentOrderId = null;
     let razorpayKeyId = '';
@@ -340,7 +375,20 @@
     document.addEventListener('DOMContentLoaded', async () => {
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('aptDate').setAttribute('min', today);
-      await loadDoctors();
+
+      // Read doctorId from URL (passed from dashboard card)
+      const urlParams = new URLSearchParams(window.location.search);
+      selectedDoctorId = urlParams.get('doctorId');
+
+      if (!selectedDoctorId) {
+        // No doctor in URL — redirect back to dashboard
+        document.getElementById('doctorNameText').textContent = 'No doctor selected';
+        document.getElementById('docError').classList.add('show');
+        showError('Please select a doctor from the dashboard.');
+        return;
+      }
+
+      await loadDoctorById(selectedDoctorId);
       await loadRazorpayKey();
     });
 
@@ -349,7 +397,7 @@
     // ═══════════════════════════════════════════════════
     async function loadRazorpayKey() {
       try {
-        const res = await authFetch(`http://localhost:8081/payments/config`);
+        const res = await authFetch('http://localhost:8081/payments/config');
         if (res && res.ok) {
           const cfg = await res.json();
           razorpayKeyId = cfg.key || '';
@@ -360,45 +408,55 @@
     }
 
     // ═══════════════════════════════════════════════════
-    //  LOAD DOCTORS
+    //  LOAD DOCTOR BY ID — fetch all doctors, find match
     // ═══════════════════════════════════════════════════
-    async function loadDoctors() {
+    async function loadDoctorById(doctorId) {
       try {
         const res = await authFetch(`${BASE_URL}/doctors`);
         if (!res || !res.ok) throw new Error('Failed to load doctors');
 
-        doctorsList = await res.json();
-        const docSelect = document.getElementById('docSelect');
+        const doctorsList = await res.json();
+        selectedDoctor = doctorsList.find(d => d.doctorId == doctorId);
 
-        doctorsList.forEach(doc => {
-          const opt = document.createElement('option');
-          opt.value = doc.doctorId;
-          opt.textContent = `Dr. ${doc.name} — ${doc.specialization}`;
-          docSelect.appendChild(opt);
-        });
+        if (!selectedDoctor) {
+          document.getElementById('doctorNameText').textContent = 'Doctor not found';
+          document.getElementById('docError').textContent = 'Doctor not found. Please go back and select again.';
+          document.getElementById('docError').classList.add('show');
+          showError('Selected doctor was not found.');
+          return;
+        }
+
+        // Display doctor name and specialization
+        document.getElementById('doctorNameText').textContent = `Dr. ${selectedDoctor.name}`;
+        document.getElementById('doctorSpecBadge').textContent = selectedDoctor.specialization || 'General';
+
+        // Update summary panel
+        document.getElementById('sumDoc').textContent = `Dr. ${selectedDoctor.name}`;
+        document.getElementById('sumSpec').textContent = selectedDoctor.specialization || '—';
+
       } catch (err) {
-        showError('Could not load doctors. Please refresh the page.');
+        showError('Could not load doctor details. Please refresh.');
+        document.getElementById('doctorNameText').textContent = 'Error loading doctor';
         console.error(err);
       }
     }
 
     // ═══════════════════════════════════════════════════
-    //  FETCH SLOTS
+    //  FETCH SLOTS — triggered when date changes
     // ═══════════════════════════════════════════════════
-    async function onDoctorOrDateChange() {
+    async function onDateChange() {
       selectedTimeSlot = '';
       updateSummary();
       clearErrors();
 
-      const doctorId = document.getElementById('docSelect').value;
       const date = document.getElementById('aptDate').value;
       const slotsDiv = document.getElementById('timeSlots');
 
       document.getElementById('bookBtn').disabled = true;
 
-      if (!doctorId || !date) {
+      if (!selectedDoctorId || !date) {
         slotsDiv.innerHTML =
-          '<p class="text-muted" style="font-size:0.85rem;">Select a doctor and date to see available slots.</p>';
+          '<p class="text-muted" style="font-size:0.85rem;">Select a date to see available slots.</p>';
         return;
       }
 
@@ -407,7 +465,7 @@
 
       try {
         const res = await authFetch(
-          `${BASE_URL}/appointments/available-slots?doctorId=${doctorId}&date=${date}`
+          `${BASE_URL}/appointments/available-slots?doctorId=${selectedDoctorId}&date=${date}`
         );
         if (!res || !res.ok) {
           const errData = await res.json().catch(() => ({}));
@@ -457,15 +515,12 @@
     //  UPDATE SUMMARY
     // ═══════════════════════════════════════════════════
     function updateSummary() {
-      const docSelect = document.getElementById('docSelect');
       const date = document.getElementById('aptDate').value;
-      const doctorId = docSelect.value;
-      const doctor = doctorsList.find(d => d.doctorId == doctorId);
 
       document.getElementById('sumDoc').textContent =
-        doctor ? `Dr. ${doctor.name}` : '—';
+        selectedDoctor ? `Dr. ${selectedDoctor.name}` : '—';
       document.getElementById('sumSpec').textContent =
-        doctor ? doctor.specialization : '—';
+        selectedDoctor ? selectedDoctor.specialization : '—';
       document.getElementById('sumDate').textContent =
         date ? new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
           day: 'numeric', month: 'short', year: 'numeric'
@@ -479,10 +534,9 @@
     // ═══════════════════════════════════════════════════
     function validateForm() {
       let valid = true;
-      const doctorId = document.getElementById('docSelect').value;
       const date = document.getElementById('aptDate').value;
 
-      if (!doctorId) {
+      if (!selectedDoctorId || !selectedDoctor) {
         document.getElementById('docError').classList.add('show');
         valid = false;
       }
@@ -515,7 +569,7 @@
     async function initiatePayment() {
       if (!validateForm()) return;
 
-      const doctorId = parseInt(document.getElementById('docSelect').value);
+      const doctorId = parseInt(selectedDoctorId);
       const date = document.getElementById('aptDate').value;
       const bookBtn = document.getElementById('bookBtn');
 
@@ -544,11 +598,11 @@
         bookBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Creating Payment...';
 
         // ─── Step 2: Create Razorpay order ───
-        const orderRes = await authFetch(`http://localhost:8081/payments/order/create`, {
+        const orderRes = await authFetch('http://localhost:8081/payments/order/create', {
           method: 'POST',
           body: JSON.stringify({
             appointmentId: currentAppointmentId,
-            amount: 50000,     // ₹500 in paise
+            amount: 50000,
             currency: 'INR'
           })
         });
@@ -584,7 +638,7 @@
         amount:   50000,
         currency: 'INR',
         name:     'MediCare',
-        description: `Appointment #${currentAppointmentId} — ${appointmentData.doctorName || document.getElementById('sumDoc').textContent}`,
+        description: `Appointment #${currentAppointmentId} — Dr. ${selectedDoctor.name}`,
         order_id: currentOrderId,
         prefill: {
           name:  user.name  || '',
@@ -594,10 +648,9 @@
           color: '#1a56db'
         },
         handler: async function (response) {
-          // Success — store payment
           showOverlay('Verifying Payment...', 'Almost done! Confirming your appointment.');
           try {
-            const storeRes = await authFetch(`http://localhost:8081/payments/store`, {
+            const storeRes = await authFetch('http://localhost:8081/payments/store', {
               method: 'POST',
               body: JSON.stringify({
                 razorpay_order_id:   response.razorpay_order_id,
@@ -631,13 +684,12 @@
         },
         modal: {
           ondismiss: async function () {
-            // User closed modal — record failure
             try {
-              await authFetch(`http://localhost:8081/payments/failed`, {
+              await authFetch('http://localhost:8081/payments/failed', {
                 method: 'POST',
                 body: JSON.stringify({ razorpay_order_id: currentOrderId })
               });
-            } catch (e) { /* ignore */ }
+            } catch (e) { /* silent */ }
             document.getElementById('failMsg').textContent = 'Payment was cancelled. Your appointment slot has been released.';
             new bootstrap.Modal(document.getElementById('failModal')).show();
             bookBtn.disabled = false;
@@ -655,11 +707,11 @@
       rzp.on('payment.failed', async function (response) {
         hideOverlay();
         try {
-          await authFetch(`http://localhost:8081/payments/failed`, {
+          await authFetch('http://localhost:8081/payments/failed', {
             method: 'POST',
             body: JSON.stringify({ razorpay_order_id: currentOrderId })
           });
-        } catch (e) { /* ignore */ }
+        } catch (e) { /* silent */ }
         document.getElementById('failMsg').textContent =
           response.error?.description || 'Payment failed. Please try again.';
         new bootstrap.Modal(document.getElementById('failModal')).show();

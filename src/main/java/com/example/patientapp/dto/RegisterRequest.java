@@ -31,6 +31,7 @@ public class RegisterRequest {
     private String specialization;
     private String startTime;     // e.g. "09:00" — stored in availability JSON
     private String endTime;       // e.g. "17:00" — stored in availability JSON
+    private Integer experience;
 
     // — ADMIN only ————————————————————————————————————————————
     private String adminRole;     // free-text admin job title, e.g. "SUPER_ADMIN"

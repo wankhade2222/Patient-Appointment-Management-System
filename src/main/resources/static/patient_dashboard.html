@@ -11,16 +11,38 @@
       background-color: #f0f2f5;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-
+ 
     /* ===== Navbar ===== */
     .navbar-brand { font-weight: 700; color: #1a56db !important; font-size: 1.4rem; }
-    .btn-logout {
-      background: #fee2e2; color: #dc2626; border: none;
-      border-radius: 8px; font-weight: 600; font-size: 0.85rem;
-      padding: 6px 16px; transition: 0.2s;
+    
+    .profile-dropdown-toggle {
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 50px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s ease-in-out;
     }
-    .btn-logout:hover { background: #dc2626; color: #fff; }
-
+    .profile-dropdown-toggle:hover {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .dropdown-menu {
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.05);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .dropdown-item {
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      font-weight: 500;
+      border-radius: 8px;
+    }
+    .dropdown-item.text-danger:hover {
+      background-color: #fee2e2;
+    }
+ 
     /* ===== Welcome Banner ===== */
     .welcome-banner {
       background: linear-gradient(135deg, #1a56db, #3b82f6);
@@ -33,24 +55,24 @@
     .welcome-banner h2 { font-weight: 700; font-size: 1.6rem; margin-bottom: 6px; }
     .welcome-banner p { font-size: 0.95rem; opacity: 0.9; margin: 0; }
     .welcome-banner .emoji { font-size: 3rem; position: absolute; right: 30px; top: 25px; }
-
+ 
     /* ===== Quick Action Cards ===== */
     .action-card {
       background: #fff;
-      border: none;
+      border: 1px solid #e2e8f0;
       border-radius: 14px;
       padding: 28px 24px;
       text-align: center;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
       transition: all 0.3s;
-      cursor: pointer;
       text-decoration: none;
       display: block;
       height: 100%;
     }
     .action-card:hover {
       transform: translateY(-6px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      border-color: #cbd5e1;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
     .action-card .icon-box {
       width: 60px; height: 60px;
@@ -67,13 +89,14 @@
       font-size: 0.82rem; color: #6b7280;
       margin: 0; line-height: 1.4;
     }
-
+ 
     /* ===== Stats Row ===== */
     .stat-card {
       background: #fff;
+      border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       display: flex; align-items: center; gap: 14px;
     }
     .stat-card .icon-box {
@@ -83,49 +106,60 @@
     }
     .stat-card h4 { font-size: 1.4rem; font-weight: 700; margin: 0; }
     .stat-card p { font-size: 0.78rem; color: #6b7280; margin: 0; }
-
-    /* ===== Recent Appointments ===== */
+ 
+    /* ===== Doctor Grid Layout Cards ===== */
     .recent-card {
       background: #fff;
-      border: none;
+      border: 1px solid #e2e8f0;
       border-radius: 14px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
     }
-    .recent-card .card-title {
-      font-weight: 700; color: #1e3a5f; font-size: 1.05rem;
+    .doc-display-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      transition: all 0.25s ease-in-out;
     }
-    .apt-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid #f3f4f6;
+    .doc-display-card:hover {
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04), 0 8px 10px -6px rgba(0,0,0,0.04);
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
     }
-    .apt-row:last-child { border-bottom: none; }
-    .apt-row .doc-name { font-weight: 600; font-size: 0.9rem; color: #1f2937; }
-    .apt-row .apt-date { font-size: 0.82rem; color: #6b7280; }
-
-    /* ===== Badges ===== */
-    .badge-booked {
-      background: #dbeafe; color: #1d4ed8; font-weight: 600;
-      font-size: 0.72rem; padding: 4px 10px; border-radius: 20px;
+ 
+    .carousel-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50px;
+      border: 1px solid #cbd5e1;
+      background-color: #fff;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      cursor: pointer;
     }
-    .badge-completed {
-      background: #d1fae5; color: #059669; font-weight: 600;
-      font-size: 0.72rem; padding: 4px 10px; border-radius: 20px;
+    .carousel-nav-btn:hover {
+      background-color: #1a56db;
+      color: #fff;
+      border-color: #1a56db;
     }
-    .badge-canceled {
-      background: #fee2e2; color: #dc2626; font-weight: 600;
-      font-size: 0.72rem; padding: 4px 10px; border-radius: 20px;
+    .carousel-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background-color: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
     }
-
+ 
     /* ===== Loading ===== */
     .loading-text {
-      text-align: center; padding: 20px;
+      text-align: center; padding: 4px;
       color: #6b7280; font-size: 0.85rem;
     }
   </style>
 </head>
 <body>
-
-  <!-- ===== NAVBAR ===== -->
+ 
   <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
     <div class="container">
       <a class="navbar-brand" href="#">
@@ -134,35 +168,46 @@
       <div class="d-flex align-items-center gap-3">
         <a href="patient_dashboard.html" class="text-decoration-none text-dark"
            style="font-size:0.85rem; font-weight:600;">
-          <i class="bi bi-house"></i> Home
+          <i class="bi bi-house-door me-1"></i> Home
         </a>
-        <div class="d-flex align-items-center gap-2">
-          <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
-               style="width:36px;height:36px;font-size:0.85rem;font-weight:600;"
-               id="avatarInitials">--</div>
-          <div>
-            <div style="font-size:0.85rem;font-weight:600;" id="navName">Patient</div>
-            <div style="font-size:0.7rem;color:#6b7280;">Patient</div>
+        
+        <div class="dropdown">
+          <div class="d-flex align-items-center gap-2 profile-dropdown-toggle" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                 style="width:34px; height:34px; font-size:0.8rem; font-weight:700; background: linear-gradient(135deg, #1A56DB, #3B82F6); letter-spacing: 0.5px; border: 2px solid #fff;"
+                 id="avatarInitials">--</div>
+            <div class="d-none d-sm-block text-start">
+              <div style="font-size:0.8rem; font-weight:700; color:#1f2937; line-height:1.2;" id="navName">Patient</div>
+              <div style="font-size:0.68rem; color:#64748b; font-weight:500;">Account <i class="bi bi-chevron-down ms-0.5" style="font-size: 0.55rem;"></i></div>
+            </div>
           </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="profileDropdown">
+            <li>
+              <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#updateProfileModal" onclick="populateProfileForm()">
+                <i class="bi bi-person-gear me-2 text-primary" style="font-size: 1rem;"></i> Update Profile
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item text-danger" href="#" onclick="logout()">
+                <i class="bi bi-box-arrow-right me-2" style="font-size: 1rem;"></i> Logout
+              </a>
+            </li>
+          </ul>
         </div>
-        <button class="btn btn-logout" onclick="logout()">
-          <i class="bi bi-box-arrow-right"></i> Logout
-        </button>
+ 
       </div>
     </div>
   </nav>
-
-  <!-- ===== MAIN CONTENT ===== -->
+ 
   <div class="container py-4">
-
-    <!-- Welcome Banner -->
+ 
     <div class="welcome-banner mb-4">
-      <h2 id="welcomeText">Welcome back! 👋</h2>
+      <h2 id="welcomeText">Welcome back! ��</h2>
       <p>Manage your appointments and health records easily.</p>
-      <div class="emoji">🩺</div>
+      <div class="emoji">��</div>
     </div>
-
-    <!-- Stats Row -->
+ 
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
         <div class="stat-card">
@@ -197,16 +242,14 @@
         </div>
       </div>
     </div>
-
-    <!-- Quick Actions -->
+ 
     <h5 class="fw-bold mb-3" style="color:#1f2937;">
       <i class="bi bi-lightning-charge"></i> Quick Actions
     </h5>
     <div class="row g-3 mb-4">
-
-      <!-- Book Appointment -->
+ 
       <div class="col-md-3">
-        <a href="book_appointment.html" class="action-card">
+        <a href="#specialists-section" class="action-card">
           <div class="icon-box" style="background:#dbeafe;color:#1d4ed8;">
             <i class="bi bi-calendar-plus"></i>
           </div>
@@ -214,8 +257,7 @@
           <p>Find a doctor and book a new appointment slot</p>
         </a>
       </div>
-
-      <!-- View Appointments -->
+ 
       <div class="col-md-3">
         <a href="view_appointments.html" class="action-card">
           <div class="icon-box" style="background:#d1fae5;color:#059669;">
@@ -225,19 +267,17 @@
           <p>View all your booked, completed &amp; canceled appointments</p>
         </a>
       </div>
-
-      <!-- Cancel Appointment -->
+ 
       <div class="col-md-3">
-        <a href="view_appointments.html" class="action-card">
-          <div class="icon-box" style="background:#fee2e2;color:#dc2626;">
-            <i class="bi bi-x-circle"></i>
+        <a href="#" id="lnkPrescriptions" class="action-card">
+          <div class="icon-box" style="background:#e0e7ff;color:#4f46e5;">
+            <i class="bi bi-file-earmark-medical"></i>
           </div>
-          <h5>Cancel Appointment</h5>
-          <p>View your appointments and cancel any upcoming booking</p>
+          <h5>Previous Prescriptions</h5>
+          <p>View and download all your past medical prescriptions</p>
         </a>
       </div>
-
-      <!-- My Payments -->
+ 
       <div class="col-md-3">
         <a href="my_payments.html" class="action-card">
           <div class="icon-box" style="background:#d1fae5;color:#059669;">
@@ -247,171 +287,431 @@
           <p>View payment history and transaction records</p>
         </a>
       </div>
-
+ 
     </div>
-
-    <!-- Recent Appointments -->
-    <div class="recent-card p-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="card-title mb-0">
-          <i class="bi bi-clock-history"></i> Recent Appointments
+ 
+    <div class="recent-card p-4 mb-4" id="specialists-section">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="mb-0 fw-bold" style="color:#1e3a5f; font-size: 1.05rem;">
+          <i class="bi bi-person-badge text-primary me-1"></i> Our Medical Specialists
         </h5>
-        <a href="view_appointments.html" style="font-size:0.85rem;">
-          View All <i class="bi bi-arrow-right"></i>
-        </a>
-      </div>
-
-      <div id="recentList">
-        <div class="loading-text">
-          <div class="spinner-border spinner-border-sm text-primary"></div>
-          Loading...
+        
+        <div class="d-flex gap-2 align-items-center" id="carouselControls" style="display: none !important;">
+          <button class="carousel-nav-btn" id="prevDocBtn" onclick="navigateDoctors(-1)" aria-label="Previous Section">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button class="carousel-nav-btn" id="nextDocBtn" onclick="navigateDoctors(1)" aria-label="Next Section">
+            <i class="bi bi-chevron-right"></i>
+          </button>
         </div>
       </div>
-
-      <!-- Empty state (hidden by default) -->
-      <div id="emptyRecent" style="display:none; text-align:center; padding:30px;">
-        <i class="bi bi-calendar-x" style="font-size:2.5rem; color:#d1d5db;"></i>
-        <p class="text-muted mt-2">No appointments yet</p>
-        <a href="book_appointment.html" class="btn btn-primary btn-sm rounded-3">
-          <i class="bi bi-plus-circle"></i> Book Your First Appointment
-        </a>
+ 
+      <div class="row g-3" id="doctorCardsList">
+        <div class="loading-text w-100 py-4 text-center">
+          <div class="spinner-border spinner-border-sm text-primary mb-2"></div>
+          <div>Loading medical specialists roster...</div>
+        </div>
+      </div>
+ 
+      <div id="emptyDoctors" style="display:none; text-align:center; padding:40px;">
+        <i class="bi bi-people-blur text-muted mb-2" style="font-size:2.5rem;"></i>
+        <p class="text-muted mt-2">No doctors are currently available.</p>
       </div>
     </div>
-
+ 
   </div>
-
+ 
+  <div class="modal fade" id="updateProfileModal" tabindex="-1" aria-labelledby="updateProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light border-0 py-3">
+          <h5 class="modal-title fw-bold" id="updateProfileModalLabel">
+            <i class="bi bi-person-fill-gear text-primary me-2"></i>Update Profile Details
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="updateProfileForm" onsubmit="handleProfileUpdate(event)">
+          <div class="modal-body p-4">
+            <div id="modalAlert" class="alert d-none" role="alert"></div>
+            
+            <div class="mb-3">
+              <label for="updateName" class="form-label small fw-bold text-secondary">Full Name</label>
+              <input type="text" class="form-control rounded-3" id="updateName" required>
+            </div>
+            
+            <div class="mb-3">
+              <label for="updatePhone" class="form-label small fw-bold text-secondary">Phone Number</label>
+              <input type="tel" class="form-control rounded-3" id="updatePhone">
+            </div>
+ 
+            <div class="mb-3">
+              <label for="updateDob" class="form-label small fw-bold text-secondary">Date of Birth</label>
+              <input type="date" class="form-control rounded-3" id="updateDob">
+            </div>
+ 
+            <div class="mb-3">
+              <label for="updateAddress" class="form-label small fw-bold text-secondary">Address</label>
+              <textarea class="form-control rounded-3" id="updateAddress" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-0 bg-light py-3">
+            <button type="button" class="btn btn-secondary btn-sm px-3 rounded-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3" id="saveProfileBtn">
+              <span class="spinner-border spinner-border-sm d-none" id="saveSpinner" role="status" aria-hidden="true"></span>
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+ 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="auth.js"></script>
-
+ 
   <script>
     const API_BASE = 'http://localhost:8081/api';
-
+    
+    let allDoctorsList = [];
+    let currentStartIndex = 0;
+    const CAROUSEL_LIMIT = 3;
+ 
     // ═══════════════════════════════════════
     //  ON PAGE LOAD
     // ═══════════════════════════════════════
     document.addEventListener('DOMContentLoaded', () => {
-      // Check login
-      const user = getLoggedInUser();
-      if (!user) {
-        window.location.href = 'login.html';
-        return;
-      }
-
-      // Set user info in navbar
-      document.getElementById('navName').textContent = user.name || 'Patient';
-      document.getElementById('avatarInitials').textContent = getInitials(user.name);
-      document.getElementById('welcomeText').textContent =
-        `Welcome back, ${user.name}! 👋`;
-
-      // Load dashboard data
-      loadDashboard();
+       const user = getLoggedInUser();
+     // if (!user) {
+      //  window.location.href = '/login.html';
+     //   return;
+     // }
+ 
+      refreshProfileUI(user);
+      loadDashboardStats();
+      loadAvailableDoctors();
+ 
+      const activeId = user.id || user.patientId || '';
+	  console.log(activeId);
+      document.getElementById('lnkPrescriptions').href = `prescription/patient_history.html?patientId=${activeId}`;
     });
-
+ 
+    function refreshProfileUI(user) {
+      document.getElementById('navName').textContent = user.name || user.username || 'Patient';
+      document.getElementById('avatarInitials').textContent = getInitials(user.name || user.username);
+      document.getElementById('welcomeText').textContent = `Welcome back, ${user.name || user.username}! 👋`;
+    }
+ 
     // ═══════════════════════════════════════
-    //  Load Dashboard Data
+    //  Load Dashboard Metrics Statistics
     // ═══════════════════════════════════════
-    async function loadDashboard() {
+    async function loadDashboardStats() {
       try {
         const res = await authFetch(`${API_BASE}/appointments/my`);
-
-        if (!res || !res.ok) {
-          throw new Error('Failed to load');
-        }
-
+        if (!res || !res.ok) throw new Error('Failed to load metric analytics.');
+ 
         const data = await res.json();
         const appointments = Array.isArray(data) ? data : [];
-
-        // Update stats
+ 
         updateStats(appointments);
-
-        // Show recent appointments (last 5)
-        showRecentAppointments(appointments);
-
       } catch (err) {
         console.error(err);
-        // Show zeros if failed
         document.getElementById('statTotal').textContent = '0';
         document.getElementById('statBooked').textContent = '0';
         document.getElementById('statCompleted').textContent = '0';
         document.getElementById('statCanceled').textContent = '0';
-        document.getElementById('recentList').innerHTML =
-          '<p class="text-muted text-center">Could not load data</p>';
       }
     }
-
-    // ═══════════════════════════════════════
-    //  Update Stats
-    // ═══════════════════════════════════════
+ 
     function updateStats(appointments) {
       const total     = appointments.length;
       const booked    = appointments.filter(a => a.status === 'BOOKED').length;
       const completed = appointments.filter(a => a.status === 'COMPLETED').length;
       const canceled  = appointments.filter(a => a.status === 'CANCELED').length;
-
+ 
       document.getElementById('statTotal').textContent     = total;
       document.getElementById('statBooked').textContent    = booked;
       document.getElementById('statCompleted').textContent = completed;
       document.getElementById('statCanceled').textContent  = canceled;
     }
-
+ 
     // ═══════════════════════════════════════
-    //  Show Recent Appointments (Last 5)
+    //  Fetch Doctors Dataset
     // ═══════════════════════════════════════
-    function showRecentAppointments(appointments) {
-      const listDiv = document.getElementById('recentList');
-      const emptyDiv = document.getElementById('emptyRecent');
-
-      if (appointments.length === 0) {
-        listDiv.style.display = 'none';
-        emptyDiv.style.display = 'block';
-        return;
-      }
-
-      // Sort newest first & take top 5
-      const recent = [...appointments]
-        .sort((a, b) => new Date(b.appointmentDate) - new Date(a.appointmentDate))
-        .slice(0, 5);
-
-      listDiv.innerHTML = '';
-
-      recent.forEach(apt => {
-        const row = document.createElement('div');
-        row.className = 'apt-row';
-        row.innerHTML = `
-          <div>
-            <div class="doc-name">${apt.doctorName}</div>
-            <div class="apt-date">
-              <i class="bi bi-calendar3"></i> ${formatDate(apt.appointmentDate)}
-              &nbsp;•&nbsp;
-              <i class="bi bi-clock"></i> ${formatTo12Hour(apt.timeSlot)}
-              &nbsp;•&nbsp;
-              ${apt.doctorSpecialization}
-            </div>
-          </div>
-          <div>
-            ${getStatusBadge(apt.status)}
+    async function loadAvailableDoctors() {
+      const cardsContainer = document.getElementById('doctorCardsList');
+      const emptyDiv = document.getElementById('emptyDoctors');
+      const controlsDiv = document.getElementById('carouselControls');
+ 
+      try {
+        const res = await authFetch(`${API_BASE}/doctors`);
+        if (!res || !res.ok) throw new Error('API server pipeline error.');
+ 
+        allDoctorsList = await res.json();
+ 
+        if (!allDoctorsList || allDoctorsList.length === 0) {
+          cardsContainer.innerHTML = '';
+          emptyDiv.style.display = 'block';
+          controlsDiv.style.setProperty('display', 'none', 'important');
+          return;
+        }
+ 
+        emptyDiv.style.display = 'none';
+        
+        if (allDoctorsList.length > CAROUSEL_LIMIT) {
+          controlsDiv.style.setProperty('display', 'flex', 'important');
+        } else {
+          controlsDiv.style.setProperty('display', 'none', 'important');
+        }
+ 
+        currentStartIndex = 0;
+        renderDoctorsCarousel();
+ 
+      } catch (err) {
+        console.error(err);
+        cardsContainer.innerHTML = `
+          <div class="col-12 text-center text-danger py-4 small">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> Failed to pull medical staff directories from backend registry.
           </div>
         `;
-        listDiv.appendChild(row);
-      });
+      }
     }
-
+ 
+    function renderDoctorsCarousel() {
+      const cardsContainer = document.getElementById('doctorCardsList');
+      cardsContainer.innerHTML = '';
+ 
+      const visibleSet = allDoctorsList.slice(currentStartIndex, currentStartIndex + CAROUSEL_LIMIT);
+ 
+      visibleSet.forEach(doc => {
+        const col = document.createElement('div');
+        col.className = 'col-12 col-md-4';
+        
+        const cleanAvailability = formatAvailability(doc.availability || doc.availableTime);
+        const specText = doc.specialization ? doc.specialization.trim() : 'General Physician';
+ 
+        col.innerHTML = `
+          <div class="card h-100 border-0 p-4 position-relative shadow-sm doc-display-card" style="background: #fff; border: 1px solid #e2e8f0 !important;">
+            <span class="position-absolute badge rounded-pill small fw-semibold"
+                  style="top: 20px; right: 20px; font-size: 0.68rem; padding: 5px 12px; background-color: #eff6ff; color: #1a56db; border: 1px solid #dbeafe;">
+              Branch: ${specText.toUpperCase()}
+            </span>
+ 
+            <div class="d-flex align-items-center gap-2 mb-3 mt-2">
+              <i class="bi bi-hospital text-primary" style="font-size: 1.15rem;"></i>
+              <h5 class="fw-bold m-0" style="font-size: 1.1rem; color: #1f2937;">
+                Dr. ${doc.name}
+              </h5>
+            </div>
+ 
+            <div class="mb-4" style="font-size: 0.82rem; color: #4b5563; line-height: 1.6;">
+              <div class="text-uppercase mb-1" style="font-size:0.7rem; color:#94a3b8; font-weight:700; letter-spacing: 0.5px;">
+                Availability / Hub
+              </div>
+              <div class="mb-3 text-dark fw-semibold">
+                <i class="bi bi-clock me-1 text-primary"></i> ${cleanAvailability}
+              </div>
+              
+              <div class="text-uppercase mb-1" style="font-size:0.7rem; color:#94a3b8; font-weight:700; letter-spacing: 0.5px;">
+                Specialization
+              </div>
+              <div class="text-dark fw-semibold">
+                <i class="bi bi-clipboard2-pulse me-1 text-muted"></i> ${specText}
+              </div>
+            </div>
+ 
+            <div class="mt-auto">
+              <a href="book_appointment.html?doctorId=${doc.doctorId}" class="btn btn-primary w-100 fw-semibold d-flex align-items-center justify-content-center gap-2"
+                 style="border-radius: 8px; font-size: 0.85rem; padding: 10px; background-color: #1a56db; border: none;">
+                <i class="bi bi-calendar-plus" style="font-size:0.95rem;"></i> Book Appointment
+              </a>
+            </div>
+          </div>
+        `;
+        cardsContainer.appendChild(col);
+      });
+ 
+      document.getElementById('prevDocBtn').disabled = (currentStartIndex === 0);
+      document.getElementById('nextDocBtn').disabled = (currentStartIndex + CAROUSEL_LIMIT >= allDoctorsList.length);
+    }
+ 
+    function navigateDoctors(direction) {
+      const nextIndex = currentStartIndex + direction;
+      
+      if (nextIndex >= 0 && nextIndex + CAROUSEL_LIMIT <= allDoctorsList.length + (CAROUSEL_LIMIT - 1)) {
+        if (nextIndex < allDoctorsList.length) {
+          currentStartIndex = nextIndex;
+          renderDoctorsCarousel();
+        }
+      }
+    }
+ 
+    function formatAvailability(rawStr) {
+      if (!rawStr) return 'End Time & Start Time: Available Mon-Sat';
+      let clean = rawStr.toString().trim();
+      try {
+        const parsed = JSON.parse(clean);
+        if (Array.isArray(parsed)) {
+          clean = parsed.join(', ');
+        } else if (typeof parsed === 'object' && parsed !== null) {
+          clean = Object.values(parsed).join(', ');
+        } else {
+          clean = parsed.toString();
+        }
+      } catch (e) {
+        clean = clean.replace(/[\[\]\{\}"']/g, '');
+        if (clean.includes(':') && !clean.includes('AM') && !clean.includes('PM')) {
+          clean = clean.split(':').slice(1).join(':').trim();
+        }
+      }
+      if (clean.includes('-')) {
+        const segments = clean.split('-');
+        if (segments.length === 2) {
+          const startTime = segments[0].trim();
+          const endTime = segments[1].trim();
+          return `End Time & Start Time: ${endTime} - ${startTime}`;
+        }
+      }
+      return clean ? `End Time & Start Time: ${clean}` : 'End Time & Start Time: Available Today';
+    }
+ 
     // ═══════════════════════════════════════
-    //  HELPERS
+    //  Auto-fill Profile Processing Matrix
     // ═══════════════════════════════════════
-
+    async function populateProfileForm() {
+      const user = getLoggedInUser();
+      const patientId = user ? (user.id || user.patientId) : null;
+      
+      // Clear out status indications
+      document.getElementById('updateName').value = user ? (user.name || user.username || '') : '';
+      document.getElementById('updatePhone').value = '';
+      document.getElementById('updateAddress').value = '';
+      document.getElementById('updateDob').value = '';
+ 
+      console.log("Client active user structure profile:", user);
+ 
+      // Attempt endpoint collection path check
+      if (patientId) {
+        try {
+          const response = await authFetch(`${API_BASE}/patients/${patientId}`);
+          if (response && response.ok) {
+            let dbUser = await response.json();
+            console.log("DB response payload profile details:", dbUser);
+            
+            if (dbUser && dbUser.data) { dbUser = dbUser.data; }
+ 
+            // Extract matching target parameter indices down to DOM values
+            document.getElementById('updateName').value = dbUser.name || dbUser.username || document.getElementById('updateName').value;
+            document.getElementById('updatePhone').value = dbUser.phone || dbUser.phoneNumber || dbUser.contact || '';
+            document.getElementById('updateAddress').value = dbUser.address || dbUser.location || '';
+            
+            const dobValue = dbUser.dob || dbUser.dateOfBirth;
+            if (dobValue) {
+              const d = new Date(dobValue);
+              if (!isNaN(d.getTime())) {
+                document.getElementById('updateDob').value = d.toISOString().split('T')[0];
+              }
+            }
+            return; // Successful fetch loop termination block
+          }
+        } catch (err) {
+          console.error("Endpoint transaction fallthrough error:", err);
+        }
+      }
+ 
+      // Local storage fallback lookup chain verification mapping sequence
+      if (user) {
+        // Deep search object nesting chains in case mapping properties are grouped (e.g., user.patient.phone)
+        const nestedPatient = user.patient || user.patientProfile || {};
+        
+        document.getElementById('updatePhone').value =
+          user.phone || user.phoneNumber || user.contact ||
+          nestedPatient.phone || nestedPatient.phoneNumber || '';
+          
+        document.getElementById('updateAddress').value =
+          user.address || user.location || user.homeAddress ||
+          nestedPatient.address || nestedPatient.location || '';
+ 
+        const fallbackDob = user.dob || user.dateOfBirth || nestedPatient.dob || nestedPatient.dateOfBirth;
+        if (fallbackDob) {
+          const d = new Date(fallbackDob);
+          if (!isNaN(d.getTime())) {
+            document.getElementById('updateDob').value = d.toISOString().split('T')[0];
+          }
+        }
+      }
+      
+      document.getElementById('modalAlert').className = 'alert d-none';
+    }
+ 
+    async function handleProfileUpdate(event) {
+      event.preventDefault();
+      const alertDiv = document.getElementById('modalAlert');
+      const saveBtn = document.getElementById('saveProfileBtn');
+      const spinner = document.getElementById('saveSpinner');
+      
+      saveBtn.disabled = true;
+      spinner.classList.remove('d-none');
+      alertDiv.className = 'alert d-none';
+ 
+      const currentUser = getLoggedInUser();
+      const patientId = currentUser ? (currentUser.id || currentUser.patientId) : null;
+ 
+      if (!patientId) {
+        alertDiv.className = 'alert alert-danger';
+        alertDiv.textContent = 'Session error: Patient ID not found.';
+        saveBtn.disabled = false;
+        spinner.classList.add('d-none');
+        return;
+      }
+ 
+      const updatedPayload = {
+        name: document.getElementById('updateName').value.trim(),
+        phone: document.getElementById('updatePhone').value.trim(),
+        dob: document.getElementById('updateDob').value,
+        address: document.getElementById('updateAddress').value.trim()
+      };
+ 
+      try {
+        const response = await authFetch(`${API_BASE}/patients/${patientId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedPayload)
+        });
+ 
+        if (!response || !response.ok) throw new Error('Database sync error.');
+ 
+        const updatedSession = { ...currentUser, ...updatedPayload };
+        localStorage.setItem('user', JSON.stringify(updatedSession));
+        refreshProfileUI(updatedSession);
+        
+        alertDiv.className = 'alert alert-success';
+        alertDiv.textContent = 'Profile updated successfully!';
+ 
+        setTimeout(() => {
+          const profileModalEl = document.getElementById('updateProfileModal');
+          const modalInstance = bootstrap.Modal.getInstance(profileModalEl);
+          if (modalInstance) modalInstance.hide();
+        }, 1200);
+      } catch (err) {
+        console.error(err);
+        alertDiv.className = 'alert alert-danger';
+        alertDiv.textContent = 'Failed to save updates.';
+      } finally {
+        saveBtn.disabled = false;
+        spinner.classList.add('d-none');
+      }
+    }
+ 
     function getInitials(name) {
       if (!name) return '--';
       return name.split(' ').map(w => w[0]).join('').toUpperCase().substring(0, 2);
     }
-
+ 
     function formatDate(dateStr) {
       const date = new Date(dateStr + 'T00:00:00');
-      return date.toLocaleDateString('en-IN', {
-        day: 'numeric', month: 'short', year: 'numeric'
-      });
+      return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     }
-
+ 
     function formatTo12Hour(time24) {
       if (!time24) return '—';
       const [h, m] = time24.split(':').map(Number);
@@ -419,16 +719,6 @@
       const hour12 = h % 12 || 12;
       return `${hour12}:${m.toString().padStart(2, '0')} ${ampm}`;
     }
-
-    function getStatusBadge(status) {
-      switch (status) {
-        case 'BOOKED':    return '<span class="badge-booked">BOOKED</span>';
-        case 'COMPLETED': return '<span class="badge-completed">COMPLETED</span>';
-        case 'CANCELED':  return '<span class="badge-canceled">CANCELED</span>';
-        default:          return `<span class="badge bg-secondary">${status}</span>`;
-      }
-    }
   </script>
-
 </body>
 </html>

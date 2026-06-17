@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prescription Details View</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="/css/style1.css">
+</head>
+<body>
+ 
+  <div id="global-navbar"></div>
+ 
+  <div class="container py-2">
+    <div class="page-header mb-4">
+      <h2><i class="bi bi-file-earmark-check"></i> Prescription Document</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12" id="loadingState">
+         <div class="text-center p-5 text-muted">
+           <div class="spinner-border text-primary mb-2" role="status"></div>         
+         <p>Getting medical record details from database...</p>
+         </div>
+      </div>
+
+      <div class="col-12 d-none" id="contentCard">
+        <div class="card p-4">
+          
+          <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+            <div>
+              <h4 class="text-primary fw-bold m-0">Medical Prescription Record</h4>           
+            </div>
+            <div class="receipt-timestamp text-end" id="dbTimestamp" style="font-weight: 600; color: #6b7280; font-size: 0.875rem;"></div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-sm-6 col-md-3">
+              <div class="view-label">Prescription ID</div>
+              <div class="view-value text-primary" id="lblPresId"></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="view-label">Patient Name</div>
+              <div class="view-value" id="lblPatientName"></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="view-label">Consulting Specialist</div>
+              <div class="view-value" id="lblDoctorName"></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="view-label">Doctor ID</div>
+              <div class="view-value text-muted" id="lblDoctorId"></div>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="view-label">Diagnosis</div>
+              <div class="view-value" id="lblDiagnosis" style="color: #dc3545;"></div>
+            </div>
+          </div>
+
+          <h5 class="card-title mb-3"><i class="bi bi-prescription"></i> Prescribed Medication</h5>
+          <div class="table-responsive mb-4">
+            <table class="table table-striped align-middle">
+              <thead>
+                <tr>
+                  <th>Medicine Name</th>
+                  <th>Duration</th>
+                  <th>Frequency Schedule</th>
+                  <th>Instructions</th>
+                </tr>
+              </thead>
+              <tbody id="viewMedicationContainer"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-light p-3 rounded mb-4 border-start border-primary border-3">
+            <div class="view-label mb-1"><i class="bi bi-chat-left-text text-primary"></i> Doctor's Clinical Remarks</div>
+            <p class="m-0" id="lblRemarks" style="white-space: pre-wrap; font-weight: 500; color: #4b5563;"></p>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button class="btn btn-secondary-theme px-4" onclick="window.print()"><i class="bi bi-printer"></i> Print Record</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../navbar.js"></script>
+
+  <script>
+    const BASE_API_URL = "http://localhost:8081/api/prescriptions";
+
+    async function fetchPrescriptionData() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const prescriptionId = urlParams.get('id');
+
+      if (!prescriptionId) {
+        document.getElementById('loadingState').innerHTML = `<div class='alert alert-danger'>PrescriptionId not found</div>`;
+        return;
+      }
+
+      try {
+        const response = await fetch(`${BASE_API_URL}/${prescriptionId}`);
+        if(!response.ok) throw new Error("Prescription Id not found inside the database.");
+        
+        const data = await response.json();
+        
+        // Populate standard fields
+        document.getElementById('lblPresId').textContent = `${data.prescriptionId}`;
+        document.getElementById('lblPatientName').textContent = data.patient ? data.patient.name : "Patient Name";
+        document.getElementById('lblDoctorName').textContent = data.doctor ? `Dr. ${data.doctor.name}` : "Attending Physician";
+        
+        // Populate Doctor ID
+        document.getElementById('lblDoctorId').textContent = data.doctor ? (data.doctor.id || data.doctor.doctorId || "N/A") : "N/A";
+        
+        document.getElementById('lblDiagnosis').textContent = data.diagnosis || "No specific diagnosis provided";
+        document.getElementById('lblRemarks').textContent = data.remarks || "No medical remark provided";
+
+        // --- Live Date and Time Processing (Independent of Backend) ---
+        const currentDateTime = new Date();
+        
+        const dateOpts = { year: 'numeric', month: 'short', day: '2-digit' };
+        const timeOpts = { hour: '2-digit', minute: '2-digit', hour12: true };
+        
+        const formattedDate = currentDateTime.toLocaleDateString('en-US', dateOpts).toUpperCase();
+        const formattedTime = currentDateTime.toLocaleTimeString('en-US', timeOpts).toUpperCase();
+
+        document.getElementById('dbTimestamp').innerHTML = `GENERATED ON: ${formattedDate} - ${formattedTime}`;
+        // ---------------------------------------------------------------
+
+        const tableBody = document.getElementById('viewMedicationContainer');
+        tableBody.innerHTML = '';
+
+        if(data.items && data.items.length > 0) {
+          data.items.forEach(item => {
+            let sched = [];
+            if (item.morning) sched.push("Morning");
+            if (item.afternoon) sched.push("Noon");
+            if (item.night) sched.push("Night");
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="fw-bold text-dark">${item.medicineName}</td>
+              <td><span class="badge bg-light text-dark border px-2.5 py-1.5">${item.numberOfDays} Days</span></td>
+              <td><div class="d-flex gap-1">${sched.map(time => `<span class="badge bg-primary-subtle text-primary" style="background-color: #eff6ff; color: #1a56db; border: 1px solid #bfdbfe; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">${time}</span>`).join('')}</div></td>
+              <td class="text-muted italic"><i>${item.instructions}</i></td>
+            `;
+            tableBody.appendChild(tr);
+          });
+        }
+
+        document.getElementById('loadingState').classList.add('d-none');
+        document.getElementById('contentCard').classList.remove('d-none');
+
+      } catch (err) {
+        document.getElementById('loadingState').innerHTML = `<div class='alert alert-danger'> Execution Error: ${err.message}</div>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchPrescriptionData);
+  </script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+/* ===== Global Theme Settings & Variables ===== */
+:root {
+    --primary-color: #1a56db;
+    --primary-gradient: linear-gradient(135deg, #1a56db 0%, #3b82f6 100%);
+    --primary-hover: #1e40af;
+    --primary-light: #eff6ff;
+    --success-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    --danger-gradient: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+   
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --bg-light: #f8fafc;
+    --border-color: #e2e8f0;
+   
+    /* Advanced Shadow System for Depth Layering */
+    --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    --card-shadow-hover: 0 20px 25px -5px rgba(26, 86, 219, 0.08), 0 10px 10px -6px rgba(26, 86, 219, 0.04);
+   
+    /* Fluid Transition Timings */
+    --transition-subtle: all 0.2s ease;
+    --transition-fluid: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+ 
+/* ===== 🟢 ADVANCED ANIMATION TIMELINES ===== */
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+ 
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+ 
+@keyframes pulseGlow {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(26, 86, 219, 0.4); }
+    70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(26, 86, 219, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(26, 86, 219, 0); }
+}
+ 
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+    100% { transform: translateY(0px); }
+}
+ 
+body {
+    background-color: #f3f4f6; /* Modern structural foundation color */
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+}
+     
+/* ===== Navbar Styling (Glassmorphism effect) ===== */
+.navbar {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    background-color: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+.navbar-brand {
+    font-weight: 800;
+    color: var(--primary-color) !important;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+}
+.navbar-brand i {
+    font-size: 1.5rem;
+    display: inline-block;
+    animation: float 3s infinite ease-in-out;
+}
+ 
+.btn-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fee2e2;
+    border-radius: 10px;
+    transition: var(--transition-fluid);
+}
+.btn-logout:hover {
+    color: #fff;
+    background: var(--danger-gradient);
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    transform: translateY(-1px);
+}
+     
+/* ===== Page Header ===== */
+.page-header h2 {
+    font-weight: 800;
+    color: var(--text-main);
+    font-size: 1.95rem;
+    letter-spacing: -0.04em;
+    background: linear-gradient(to right, #0f172a, #334155);
+    -webkit-background-clip: text;
+}
+.breadcrumb-item a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition-subtle);
+}
+.breadcrumb-item a:hover {
+    color: var(--primary-color);
+}
+.breadcrumb-item.active {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+     
+/* ===== UI Card Refinements (Animated Layers) ===== */
+.card {
+    border: 1px solid rgba(226, 232, 240, 0.7);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    background-color: #ffffff;
+    transition: var(--transition-bounce);
+    animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.card:hover {
+    transform: translateY(-6px) scale(1.005);
+    box-shadow: var(--card-shadow-hover);
+    border-color: rgba(26, 86, 219, 0.2);
+}
+.card-title {
+    font-weight: 800;
+    color: #0f172a;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+}
+ 
+/* Staggered card entrance rendering delays */
+.row > div:nth-child(1) .card { animation-delay: 0.04s; }
+.row > div:nth-child(2) .card { animation-delay: 0.08s; }
+     
+/* ===== Modernized Form Fields ===== */
+.form-label {
+    font-weight: 700;
+    color: #475569;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 8px;
+}
+.form-control, .form-select {
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    padding: 11px 16px;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    background-color: #f8fafc;
+    transition: var(--transition-fluid);
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(26, 86, 219, 0.12);
+    background-color: #ffffff;
+    transform: scale(1.01);
+}
+     
+/* ===== Tables & Row Interactions ===== */
+.table th {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    background-color: #f8fafc;
+    border-bottom: 2px solid var(--border-color);
+    padding: 16px 20px;
+}
+.table td {
+    padding: 18px 20px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+    color: #334155;
+    transition: var(--transition-subtle);
+}
+.table tbody tr {
+    transition: var(--transition-fluid);
+}
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+/* Rows lift out and light up gracefully when hovered */
+.table-hover tbody tr:hover {
+    background-color: rgba(241, 245, 249, 0.6) !important;
+    transform: scale(1.01);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+}
+.table-hover tbody tr:hover td {
+    color: #000;
+}
+     
+/* ===== Premium Theme Interactive Buttons ===== */
+.btn-primary-theme {
+    background: var(--primary-gradient);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    transition: var(--transition-fluid);
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.btn-primary-theme:hover {
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(26, 86, 219, 0.25);
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+.btn-primary-theme:active {
+    transform: translateY(1px);
+}
+ 
+/* Secondary Button Custom Overrides */
+.btn-secondary-theme {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #475569;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: var(--transition-fluid);
+    padding: 10px 18px;
+}
+.btn-secondary-theme:hover {
+    border-color: var(--primary-color);
+    background: var(--primary-light);
+    color: var(--primary-color);
+    transform: translateY(-1px);
+}
+ 
+/* Unblock/Unlock Button Adjustments */
+.btn-outline-warning {
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border-width: 1.5px;
+    transition: var(--transition-bounce);
+}
+.btn-outline-warning:hover {
+    transform: scale(1.06);
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.15);
+}
+ 
+/* Form block action specific button customization */
+#blockSlotForm button[type="submit"] {
+    background: var(--danger-gradient) !important;
+}
+#blockSlotForm button[type="submit"]:hover {
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25) !important;
+}
+ 
+/* ===== Component Metadata Details ===== */
+.view-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+}
+.view-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.profile-display-box {
+    border-left: 5px solid var(--primary-color) !important;
+    position: relative;
+    overflow: hidden;
+}
+/* Shimmer element scanning effect over profile card box */
+.profile-display-box::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 4.5s infinite linear;
+    pointer-events: none;
+}
+ 
+/* Dynamic Glowing Profile Circle */
+.profile-display-box .rounded-circle {
+    animation: pulseGlow 2.5s infinite ease-in-out;
+    background: var(--primary-light) !important;
+}
+.profile-display-box .rounded-circle i {
+    color: var(--primary-color) !important;
+}
+ 
+.action-btn-group {
+    display: flex;
+    gap: 10px;
+}
+ 
+/* ===== Section Expansion Visibility Entry ===== */
+#appointmentsSection {
+    animation: slideUpFade 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.hidden-section {
+    display: none !important;
+}
+ 
+ 
+ 

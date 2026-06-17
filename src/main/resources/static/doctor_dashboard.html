@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard - CareSync</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="doctorDashboard.css">
+  <link href="doctor_payments.css" rel="stylesheet">
+</head>
+<body>
+ 
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top" style="border-radius: 7px;">
+    <div class="container">
+      <a class="navbar-brand" href="#"><i class="bi bi-hospital"></i> MediCare</a>
+      <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:36px;height:36px;border-radius:50%;background:#059669;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:600;color:#fff;" id="avatarInitials">--</div>
+          <div>
+            <div style="font-size:0.85rem;font-weight:600;" id="navName">Doctor</div>
+            <div style="font-size:0.7rem;color:#6b7280;" id="navRole">Doctor</div>
+          </div>
+        </div>
+        <button class="btn btn-logout" id="logoutBtn"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+    </div>
+  </nav>
+ 
+  <div class="container">
+   
+    <div class="page-header mb-4 d-flex justify-content-between align-items-center">
+      <div>
+        <h2 style="margin-top: 20px;">Doctor Dashboard</h2>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+ 
+    <div class="row">
+     
+      <div class="col-lg-4 mb-4">
+        <div class="card profile-display-box p-4 mb-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="bg-light rounded-circle p-3 text-primary me-3">
+              <i class="fa-solid fa-user-doctor fa-2xl"></i>
+            </div>
+            <div>
+              <h5 class="card-title mb-0" id="docName">Loading...</h5>
+              <span class="badge bg-primary text-white mt-1" id="docSpecialization">Please wait</span>
+            </div>
+          </div>
+          <hr class="text-muted opacity-25">
+          <div class="mb-3">
+            <div class="view-label">Doctor ID</div>
+            <div class="view-value text-primary fw-bold" id="docId">-</div>
+          </div>
+          <div class="mb-3">
+            <div class="view-label">Professional Experience</div>
+            <div class="view-value text-primary fw-bold" id="docExperience">-</div>
+          </div>
+          <div class="mb-3">
+            <div class="view-label">Email Address</div>
+            <div class="view-value" id="docEmail">-</div>
+          </div>
+          <div class="mb-3">
+            <div class="view-label">Contact Number</div>
+            <div class="view-value" id="docPhone">-</div>
+          </div>
+          <div class="mb-0">
+            <div class="view-label">Consulting Hours</div>
+            <div class="view-value" id="docHours">-</div>
+          </div>
+        </div>
+ 
+        <div class="card p-3 text-center gap-2">
+          <button class="btn-primary-theme py-2" id="getAppointmentsBtn">
+            <i class="fa-solid fa-arrows-rotate me-2"></i>Refresh Today's Appointments
+          </button>
+          <a class="btn btn-outline-primary py-2 fw-semibold" id="getPaymentsBtn" href="doctor_payments.html" target="_blank">
+            <i class="fa-solid fa-credit-card me-2"></i>Get Payment History
+          </a>
+        </div>
+      </div>
+ 
+      <div class="col-lg-8">
+        <div id="statusAlert" class="alert d-none mb-4" role="alert"></div>
+ 
+        <div id="appointmentsSection" class="card p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title mb-0 text-primary"><i class="fa-solid fa-clock me-2"></i>Today's Appointments</h5>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover border-top">
+              <thead>
+                <tr>
+                  <th scope="col" class="px-3">Patient</th>
+                  <th scope="col" class="px-3">Time Given</th>
+                  <th scope="col" class="px-3">Reason</th>
+                  <th scope="col" class="px-3" style="min-width: 190px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsTableBody">
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-3">
+                    <i class="fa-solid fa-spinner fa-spin me-2"></i>Accessing your schedule...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+       
+        <div class="card p-4 mb-4">
+          <h5 class="card-title text-danger mb-2">
+            <i class="fa-solid fa-ban me-2"></i>Block a Time Slot
+          </h5>
+          <form id="blockSlotForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="blockDate" class="form-label">Select Date (YYYY-MM-DD)</label>
+                <input type="date" class="form-control" id="blockDate" placeholder="yyyy-mm-dd" pattern="\d{4}-\d{2}-\d{2}" required>
+              </div>
+              <div class="col-md-6">
+                <label for="blockTimeSlot" class="form-label">Select Time Slot (20-min intervals)</label>
+                <input type="time" class="form-control" id="blockTimeSlot" step="1200" required>
+              </div>
+              <div class="col-12">
+                <label for="blockReason" class="form-label">Reason Designation</label>
+                <input type="text" class="form-control" id="blockReason" placeholder="e.g., Clinical Rounds, Lunch Break, Emergency Operations">
+              </div>
+              <div class="col-12 text-end mt-4">
+                <button type="submit" class="btn-primary-theme px-4 w-auto bg-danger border-0">
+                  <i class="fa-solid fa-lock me-2"></i>Lock Time Slots
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+ 
+        <div id="blockedSlotsSection" class="card p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title mb-0 text-danger"><i class="fa-solid fa-list-ul me-2"></i>Currently Blocked Time Slots (Today)</h5>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover border-top mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th scope="col" class="text-center">Date</th>
+                  <th scope="col" class="text-center">Time Window</th>
+                  <th scope="col" class="text-center">Reason Designation</th>
+                  <th scope="col" class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blockedSlotsTableBody" class="text-center">
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-3">
+                    <i class="fa-solid fa-circle-notch fa-spin me-2"></i>Loading restricted time logs...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+ 
+        <div class="card p-4 mb-4 border-start border-info border-4">
+          <h5 class="card-title text-info mb-2">
+            <i class="fa-solid fa-folder-medical me-2"></i>Access Patient Medical History
+          </h5>
+          <p class="text-muted small mb-3">Review historical treatment prescriptions and diagnoses records compiled safely across prior clinic logs.</p>
+          <form id="historyLookupForm">
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="lookupPatientId" class="form-label fw-medium">Patient Identification ID</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-id-card"></i></span>
+                  <input type="text" class="form-control form-control-lg fs-6" id="lookupPatientId" placeholder="Enter target Patient ID (e.g., 8)" required>
+                  <button type="submit" class="btn btn-info text-white fw-semibold px-4" id="getHistoryBtn">
+                    <i class="fa-solid fa-magnifying-glass me-2"></i>Get Medical History
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+ 
+      </div>
+    </div>
+  </div>
+ 
+  <script>
+  let currentDoctor = null;
+ 
+  // =========================================================================
+  // 1. DYNAMIC SESSION & PAGE LOAD INITIALIZATION
+  // =========================================================================
+  document.addEventListener("DOMContentLoaded", () => {
+    // Look up alternative context fallback structures if explicit key isn't stored cleanly
+    const sessionData = localStorage.getItem("loggedInDoctor") || localStorage.getItem("user");
+    
+//if (!sessionData) {
+     //   alert("akash Unauthorized access! Please log in first.");
+     //   window.location.href = "login.html";
+     //   return;
+ //   }
+   
+    try {
+        currentDoctor = JSON.parse(sessionData);
+    } catch (e) {
+        console.error("Failed to parse session profile:", e);
+        window.location.href = "login.html";
+        return;
+    }
+
+    if (!currentDoctor || (currentDoctor.role !== "DOCTOR" && localStorage.getItem("user"))) {
+        // Double check normalized field presence mapping safely 
+        currentDoctor = {
+            id:             currentDoctor.id || currentDoctor.doctorId || currentDoctor.doctor_id,
+            doctorId:       currentDoctor.doctorId || currentDoctor.id || currentDoctor.doctor_id,
+            name:           currentDoctor.name || currentDoctor.doctorName || currentDoctor.doctor_name || "Doctor",
+            role:           currentDoctor.role || "DOCTOR",
+            specialization: currentDoctor.specialization || currentDoctor.specialty || "Medical Specialist",
+            email:          currentDoctor.email || "N/A",
+            phone:          currentDoctor.phone || currentDoctor.contact || "N/A",
+            experience:     currentDoctor.experience !== undefined ? currentDoctor.experience : (currentDoctor.yearsOfExperience || ""),
+            startTime:      currentDoctor.startTime || currentDoctor.start_time || currentDoctor.start,
+            endTime:        currentDoctor.endTime || currentDoctor.end_time || currentDoctor.end,
+            availability:   currentDoctor.availability
+        };
+    }
+   
+    const fullName = currentDoctor.name || "Doctor";
+    document.getElementById("navName").innerText = fullName.startsWith("Dr.") ? fullName : "Dr. " + fullName;
+    document.getElementById("navRole").innerText = currentDoctor.role || "Doctor";
+   
+    document.getElementById("avatarInitials").innerText = fullName
+        .split(' ')
+        .filter(word => word.toLowerCase() !== "dr.")
+        .map(word => word[0])
+        .join('')
+        .toUpperCase()
+        .substring(0, 2) || "DR";
+ 
+    document.getElementById("docId").innerText = currentDoctor.doctorId || currentDoctor.id || "N/A";
+    document.getElementById("docName").innerText = fullName.startsWith("Dr.") ? fullName : "Dr. " + fullName;
+    document.getElementById("docSpecialization").innerText = currentDoctor.specialization || "Medical Specialist";
+    document.getElementById("docEmail").innerText = currentDoctor.email || "N/A";
+    document.getElementById("docPhone").innerText = currentDoctor.phone || "N/A";
+   
+    const expValue = currentDoctor.experience !== undefined ? currentDoctor.experience : (currentDoctor.yearsOfExperience || null);
+    if (expValue !== null && expValue !== "") {
+        document.getElementById("docExperience").innerText = `${expValue} Years`;
+    } else {
+        document.getElementById("docExperience").innerText = "Not Specified";
+    }
+   
+    if (currentDoctor.startTime && currentDoctor.endTime) {
+        document.getElementById("docHours").innerText = `${currentDoctor.startTime} - ${currentDoctor.endTime}`;
+    } else if (currentDoctor.availability) {
+        try {
+            const avail = typeof currentDoctor.availability === 'string' ? JSON.parse(currentDoctor.availability) : currentDoctor.availability;
+            if (avail && avail.startTime && avail.endTime) {
+                document.getElementById("docHours").innerText = `${avail.startTime} - ${avail.endTime}`;
+            } else {
+                document.getElementById("docHours").innerText = "Not Configured";
+            }
+        } catch (e) {
+            console.error("Error parsing availability JSON:", e);
+            document.getElementById("docHours").innerText = "Not Configured";
+        }
+    } else {
+        document.getElementById("docHours").innerText = "Not Configured";
+    }
+ 
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById("blockDate").setAttribute("min", todayStr);
+ 
+    // Initial table population calls
+    fetchTodayAppointments();
+    fetchTodayBlockedSlots();
+  });
+ 
+  // =========================================================================
+  // 2. TODAY'S APPOINTMENTS PIPELINE
+  // =========================================================================
+  const getAppointmentsBtn = document.getElementById("getAppointmentsBtn");
+  const tableBody = document.getElementById("appointmentsTableBody");
+ 
+  getAppointmentsBtn.addEventListener("click", () => {
+      fetchTodayAppointments();
+  });
+ 
+  async function fetchTodayAppointments() {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center text-muted py-3">
+          <i class="fa-solid fa-spinner fa-spin me-2"></i>Accessing your schedule...
+        </td>
+      </tr>`;
+ 
+    try {
+      const doctorId = currentDoctor.doctorId || currentDoctor.id;
+      if (!doctorId) throw new Error("Active Doctor ID not found in current session context.");
+     
+      const response = await fetch(`http://localhost:8081/api/doctors/${doctorId}/schedule/today`);
+      if (!response.ok) throw new Error("Server rejected schedule record collection.");
+     
+      const appointments = await response.json();
+      tableBody.innerHTML = "";
+     
+      if (!appointments || appointments.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="4" class="text-center text-secondary py-3"><i class="fa-solid fa-calendar-xmark me-2 text-muted"></i>No patient slots booked for today.</td></tr>`;
+          return;
+      }
+     
+      appointments.forEach(app => {
+          const patientName = app.patientName || (app.patient ? app.patient.name : "Unknown Patient");
+          const appTime = app.appointmentTime || app.time_slot || app.timeSlot || "N/A";
+          const reason = app.reason || app.status || "General Consultation";
+          const appointmentId = app.appointmentId || app.id || "";
+          const hasPrescription = app.hasPrescription === true;
+         
+          let actionButton = "";
+          if (hasPrescription) {
+              actionButton = `
+                <button class="btn btn-sm btn-danger prescription-trigger-btn" data-appointment-id="${appointmentId}" data-patient-name="${patientName}" data-action="blocked">
+                  <i class="fa-solid fa-lock me-1"></i>Prescription Exists
+                </button>`;
+          } else {
+              actionButton = `
+                <button class="btn btn-sm btn-secondary-theme text-primary border-primary prescription-trigger-btn" data-appointment-id="${appointmentId}" data-patient-name="${patientName}" data-action="add">
+                  <i class="fa-solid fa-file-medical me-1"></i>Add Prescription
+                </button>`;
+          }
+ 
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td class="fw-semibold text-secondary">${patientName}</td>
+            <td><i class="fa-regular fa-clock text-muted me-1 small"></i>${appTime}</td>
+            <td>${reason}</td>
+            <td>
+              <div class="action-btn-group">
+                ${actionButton}
+              </div>
+            </td>
+          `;
+          tableBody.appendChild(row);
+      });
+      bindPrescriptionRedirects();
+    } catch (error) {
+        console.error("Fetch Exception:", error);
+        tableBody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-3 fw-medium"><i class="fa-solid fa-circle-exclamation me-2"></i>Failed to fetch appointments.</td></tr>`;
+    }
+  }
+ 
+  function bindPrescriptionRedirects() {
+    document.querySelectorAll(".prescription-trigger-btn").forEach(button => {
+      button.addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        const appId = btn.getAttribute("data-appointment-id");
+        const action = btn.getAttribute("data-action");
+        const activeDocId = currentDoctor.doctorId || currentDoctor.id;
+       
+        if (!appId || !activeDocId) {
+          alert("Error: Missing clear appointment or doctor context data elements.");
+          return;
+        }
+ 
+        if (action === "blocked") {
+          alert(`Prescription already exists for this Appointment...`);
+        } else {
+          window.location.href = `prescription/add_prescription.html?doctorId=${activeDocId}&appointmentId=${appId}`;
+        }
+      });
+    });
+  }
+ 
+  // =========================================================================
+  // 3. FETCH AND RENDER BLOCKED SLOTS (DEDICATED TODAY PIPELINE)
+  // =========================================================================
+  async function fetchTodayBlockedSlots() {
+    const slotsTableBody = document.getElementById("blockedSlotsTableBody");
+    const doctorId = currentDoctor.doctorId || currentDoctor.id;
+ 
+    if (!doctorId || !slotsTableBody) return;
+ 
+    try {
+        const response = await fetch(`http://localhost:8081/api/doctors/${doctorId}/blocked-slots/today`);
+       
+        if (response.status === 204) {
+            slotsTableBody.innerHTML = `<tr><td colspan="4" class="text-center text-secondary py-3"><i class="fa-solid fa-lock-open me-2 text-muted"></i>No blocked windows scheduled for today.</td></tr>`;
+            return;
+        }
+ 
+        if (response.ok) {
+            const data = await response.json();
+            slotsTableBody.innerHTML = "";
+ 
+            if (!data || data.length === 0) {
+                slotsTableBody.innerHTML = `<tr><td colspan="4" class="text-center text-secondary py-3"><i class="fa-solid fa-lock-open me-2 text-muted"></i>No blocked windows scheduled for today.</td></tr>`;
+                return;
+            }
+ 
+            data.sort((a, b) => {
+                const timeA = a.timeSlot || a.time_slot || "00:00";
+                const timeB = b.timeSlot || b.time_slot || "00:00";
+                return timeA.localeCompare(timeB);
+            });
+ 
+            data.forEach(slot => {
+                const targetDate = slot.date || slot.blockedDate || slot.blocked_date || "N/A";
+                let targetTime = slot.timeSlot || slot.time_slot || "N/A";
+                const reason = slot.reason || slot.blockedReason || slot.blocked_reason || "Clinical Break";
+ 
+                if (targetTime !== "N/A" && targetTime.split(":").length === 3) {
+                    const parts = targetTime.split(":");
+                    targetTime = `${parts[0]}:${parts[1]}`;
+                }
+ 
+                const now = new Date();
+                const slotDateTime = new Date(`${targetDate}T${targetTime}`);
+                const isPastSlot = slotDateTime < now;
+ 
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td class="fw-semibold text-secondary ps-3">${targetDate}</td>
+                    <td class="text-center">
+                      <span class="badge bg-light text-danger border border-danger-subtle fs-6 px-3 py-2">
+                          <i class="fa-regular fa-clock me-2"></i>${targetTime}
+                      </span>
+                    </td>
+                    <td class="text-muted">${reason}</td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-warning fw-semibold inline-unblock-btn"
+                                data-date="${targetDate}"
+                                data-time="${targetTime}"
+                                ${isPastSlot ? 'disabled title="Expired slot profiles cannot be altered"' : ''}>
+                            <i class="fa-solid fa-unlock me-1"></i>Unblock
+                        </button>
+                    </td>
+                `;
+                slotsTableBody.appendChild(row);
+ 
+                row.querySelector(".inline-unblock-btn").addEventListener("click", async (e) => {
+                    const button = e.currentTarget;
+                    const d = button.getAttribute("data-date");
+                    const t = button.getAttribute("data-time");
+                    button.disabled = true;
+                    button.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+                    await executeBlockDeletion(d, t);
+                });
+            });
+        } else {
+            throw new Error("Backend server profile fetch error.");
+        }
+    } catch (err) {
+        console.error("Error fetching blocked slots:", err);
+        slotsTableBody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>Failed to fetch today's restrictions.</td></tr>`;
+    }
+  }
+ 
+  // =========================================================================
+  // 4. BLOCK TIME SLOT FORM HANDLER
+  // =========================================================================
+  document.getElementById("blockSlotForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+ 
+    const dateInput = document.getElementById("blockDate").value;
+    const timeSlotInput = document.getElementById("blockTimeSlot").value;
+    const reasonInput = document.getElementById("blockReason").value.trim();
+    const doctorId = currentDoctor.doctorId || currentDoctor.id;
+ 
+    if (!doctorId) {
+        triggerAlert("Session error: Could not identify the active doctor session.", "danger");
+        return;
+    }
+ 
+    const minutesPart = parseInt(timeSlotInput.split(":")[1], 10);
+    if (minutesPart % 20 !== 0) {
+        triggerAlert("Invalid Appointment Slot: Please select a time window divisible by 20 minutes (e.g., 09:00, 09:20, 09:40).", "danger");
+        return;
+    }
+ 
+    const currentSystemTime = new Date();
+    const targetInputDateTime = new Date(`${dateInput}T${timeSlotInput}`);
+ 
+    if (targetInputDateTime < currentSystemTime) {
+        triggerAlert("Cannot Block Past Time Slot.", "danger");
+        return;
+    }
+ 
+    let formattedTime = timeSlotInput;
+    if (timeSlotInput.split(":").length === 2) {
+        formattedTime = timeSlotInput + ":00";
+    }
+ 
+    const payload = {
+        date: dateInput,        
+        blockedDate: dateInput,
+        blocked_date: dateInput,  
+        timeSlot: formattedTime,
+        time_slot: formattedTime,
+        reason: reasonInput || "Clinical Break",
+    };
+ 
+    try {
+        const response = await fetch(`http://localhost:8081/api/doctors/${doctorId}/blocked-slots`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+ 
+        if (!response.ok) {
+            const errorData = await response.json();
+            const serverMessage = errorData.message || `Server Error: Status ${response.status}`;
+            triggerAlert(serverMessage);
+            return;
+        }
+ 
+        triggerAlert(`Successfully blocked slot time ${timeSlotInput} for execution on ${dateInput}.`, "success");
+        document.getElementById("blockSlotForm").reset();
+        fetchTodayBlockedSlots();
+ 
+    } catch (error) {
+        console.error("Block API network exception:", error);
+        triggerAlert("Network failure: Could not establish a connection to the database server.", "danger");
+    }
+  });
+ 
+  // =========================================================================
+  // 5. DELETE/UNBLOCK CORE CRITERIA PROCESSING WRAPPER
+  // =========================================================================
+  async function executeBlockDeletion(dateValue, timeValue) {
+    const doctorId = currentDoctor.doctorId || currentDoctor.id;
+    if (!doctorId) return;
+ 
+    let formattedTime = timeValue;
+    if (timeValue.split(":").length === 2) {
+        formattedTime = timeValue + ":00";
+    }
+ 
+    const payload = {
+        date: dateValue,
+        blockedDate: dateValue,
+        timeSlot: formattedTime
+    };
+ 
+    try {
+        const response = await fetch(`http://localhost:8081/api/doctors/${doctorId}/blocked-slots`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+ 
+        if (!response.ok) throw new Error(`Status: ${response.status}`);
+ 
+        triggerAlert(`Successfully removed block allocation for ${timeValue} on ${dateValue}.`, "success");
+        fetchTodayBlockedSlots();
+ 
+    } catch (error) {
+        console.error("Delete Blocked Slot API breakdown:", error);
+        triggerAlert("Failed to complete the slot unblocking operation.", "danger");
+        fetchTodayBlockedSlots();
+    }
+  }
+ 
+  // =========================================================================
+  // 6. PATIENT MEDICAL HISTORY ACCESS LAYOUT LINK MAPPING
+  // =========================================================================
+  document.getElementById("historyLookupForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const patientId = document.getElementById("lookupPatientId").value.trim();
+    if (patientId) {
+      window.location.href = `http://localhost:8081/prescription/patient_history.html?patientId=${encodeURIComponent(patientId)}`;
+    }
+  });
+ 
+  function triggerAlert(message, type = "danger") {
+    const alertBox = document.getElementById("statusAlert");
+    alertBox.className = `alert alert-${type === 'success' ? 'success' : 'danger'} d-block shadow-sm fw-medium`;
+    alertBox.innerText = message;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => { alertBox.className = "alert d-none"; }, 4500);
+  }
+ 
+  //document.getElementById("logoutBtn").addEventListener("click", () => {
+  //  alert("Signing out safely...");
+    //localStorage.clear();
+    //window.location.href = "login.html";
+  //});
+</script>
+</body>
+</html>

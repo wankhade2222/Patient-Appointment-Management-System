@@ -21,4 +21,5 @@ public class BlockSlotRequest {
 
     private LocalDate date;
     private LocalTime timeSlot;
+    private String reason;
 }

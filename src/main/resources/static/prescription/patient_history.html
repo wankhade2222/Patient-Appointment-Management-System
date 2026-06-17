@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Medical History</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ===== Global Theme Settings ===== */
+    body {
+      background-color: #f0f2f5;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* ===== Navbar ===== */
+    .navbar-brand {
+      font-weight: 700;
+      color: #1a56db !important;
+      font-size: 1.4rem;
+    }
+
+    .navbar-brand i {
+      font-size: 1.5rem;
+    }
+
+    /* ===== Page Header ===== */
+    .page-header h2 {
+      font-weight: 700;
+      color: #1a56db;
+      font-size: 1.6rem;
+    }
+
+    .breadcrumb-item a {
+      color: #6b7280;
+      text-decoration: none;
+    }
+
+    .breadcrumb-item.active {
+      color: #1a56db;
+    }
+
+    /* ===== Card Styles ===== */
+    .card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-title {
+      font-weight: 700;
+      color: #1e3a5f;
+      font-size: 1.1rem;
+    }
+
+    /* ===== Form Styles ===== */
+    .form-label {
+      font-weight: 600;
+      color: #374151;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .form-select,
+    .form-control {
+      border-radius: 8px;
+      border: 1.5px solid #d1d5db;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .form-select:focus,
+    .form-control:focus {
+      border-color: #1a56db;
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+    }
+
+    /* ===== Checkboxes and Dynamic Tables ===== */
+    .checkbox-group {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .form-check-input:checked {
+      background-color: #1a56db;
+      border-color: #1a56db;
+    }
+
+    .table th {
+      font-weight: 600;
+      color: #4b5563;
+      background-color: #f9fafb;
+    }
+
+    .table td {
+      vertical-align: middle;
+    }
+
+    /* ===== Action Buttons ===== */
+    .btn-primary-theme {
+      background: #1a56db;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary-theme:hover {
+      background: #1e40af;
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(26, 86, 219, 0.3);
+    }
+
+    .btn-secondary-theme {
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      color: #374151;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary-theme:hover {
+      border-color: #1a56db;
+      background: #eff6ff;
+      color: #1a56db;
+    }
+
+    /* ===== Receipt Style Layout Elements ===== */
+    .receipt-timestamp {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #6b7280;
+      background-color: #f3f4f6;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .view-label {
+      font-size: 0.85rem;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .view-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    /* ===== Timeline Hover Modifications ===== */
+    .history-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .history-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div id="global-navbar"></div>
+
+  <div class="container py-4">
+    <div class="page-header mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+      <h2 class="m-0"><i class="bi bi-clock-history me-2"></i>Patient Medical History</h2>
+    </div>
+
+    <div id="authErrorBlock" class="alert alert-danger p-5 rounded-4 shadow-sm text-center d-none" role="alert">
+      <i class="bi bi-shield-slash-fill display-4 d-block mb-3 text-danger"></i>
+      <h4 class="alert-heading fw-bold">Access Denied!</h4>
+      <p class="mb-0">Security Violation: You are not authorized to access this data...</p>
+    </div>
+
+    <div id="authorizedViewContainer">
+      <div class="card p-4 mb-4 d-none" id="patientInfoCard">
+        <div class="row align-items-center g-3">
+          <div class="col-auto">
+            <div class="rounded-circle d-flex align-items-center justify-content-center"
+              style="width: 60px; height: 60px; background-color: #eff6ff;">
+              <i class="bi bi-person fs-3" style="color: #1a56db;"></i>
+            </div>
+          </div>
+          <div class="col-md">
+            <h4 class="fw-bold m-0 text-dark mb-1" id="txtPatientName">Loading Name...</h4>
+            <div class="d-flex flex-wrap gap-x-4 gap-y-1 text-muted small">
+              <span class="me-3"><i class="bi bi-fingerprint me-1"></i>ID: <strong id="txtPatientId"
+                  class="text-dark"></strong></span>
+              <span class="me-3"><i class="bi bi-telephone me-1"></i><span id="txtPatientPhone"></span></span>
+              <span><i class="bi bi-envelope me-1"></i><span id="txtPatientEmail"></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12" id="historyLoadingState">
+          <div class="text-center p-5 text-muted card bg-white">
+            <div class="spinner-border text-primary mb-3" role="status" style="color: #1a56db !important;"></div>
+            <p class="m-0 fw-medium">Getting your medical history...</p>
+          </div>
+        </div>
+
+        <div class="col-12 d-none" id="historyContentArea">
+          <div id="prescriptionsTimelineContainer" class="d-flex flex-column gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../navbar.js"></script>
+  <script>
+    const HISTORY_API_URL = "http://localhost:8081/api/prescriptions/patient";
+
+    async function fetchPatientHistory() {
+      // 1. Fetch authenticated core storage map data structural parameters
+      let user = null;
+      const storedData = localStorage.getItem('loggedInDoctor');
+      if (storedData) {
+        user = JSON.parse(storedData);
+      }
+
+      // Check for active login session presence footprint token objects
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const sessionPatientId = String(user.patientId || '').trim();
+
+      // 2. Parse exact matching parameter keys out of target browser search parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetPatientId = urlParams.get('patientId');
+
+      // 3. Strict Verification Layer: Fires directly on every single execution reload context cycle
+      const isDoctor = user.doctorId !== undefined && user.doctorId !== null && String(user.doctorId).trim() !== '';
+      console.log("isdoctor:" + isDoctor);
+      const isMatchingPatient = targetPatientId !== null && String(targetPatientId).trim() === sessionPatientId;
+      console.log(isMatchingPatient);
+      if (!isDoctor && !isMatchingPatient) {
+
+        document.getElementById('authorizedViewContainer').classList.add('d-none');
+        document.getElementById('authErrorBlock').classList.remove('d-none');
+        document.getElementById('historyLoadingState').classList.add('d-none');
+
+        alert("Security Exception: Access Denied!");
+        return;
+      }
+
+      try {
+        const networkUrl = `${HISTORY_API_URL}/${targetPatientId}`;
+        console.log("Getting your data:", networkUrl);
+
+        const response = await fetch(networkUrl);
+        if (!response.ok) throw new Error("Unable to retrieve data from db...");
+
+        const prescriptionsList = await response.json();
+
+        if (!prescriptionsList || prescriptionsList.length === 0) {
+          document.getElementById('historyLoadingState').innerHTML = `
+            <div class='text-center p-5 text-muted card bg-white border border-secondary border-dashed'>
+              <i class="bi bi-folder-x fs-1 text-secondary mb-2"></i>
+              <h5 class="fw-bold">No Patient Records Located</h5>
+              <p class="m-0 small">There are no documented clinical treatments assigned to this profile index within database clusters.</p>
+            </div>`;
+          return;
+        }
+
+        // Complete Patient Identity Profile Render
+        const basePatientObj = prescriptionsList[0].patient;
+        document.getElementById('txtPatientName').textContent = basePatientObj.name;
+        document.getElementById('txtPatientId').textContent = basePatientObj.patientId;
+        document.getElementById('txtPatientPhone').textContent = basePatientObj.phone || 'N/A';
+        document.getElementById('txtPatientEmail').textContent = basePatientObj.email || 'N/A';
+        document.getElementById('patientInfoCard').classList.remove('d-none');
+
+        // Render Dynamic Record Lists
+        const timelineContainer = document.getElementById('prescriptionsTimelineContainer');
+        timelineContainer.innerHTML = '';
+
+        prescriptionsList.forEach(record => {
+          let displayDate = record.prescribedDate || 'Unknown Date';
+          if (record.prescribedDate) {
+            const dateParts = record.prescribedDate.split('-');
+            const conversionDateObj = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+            displayDate = conversionDateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' }).toUpperCase();
+          }
+
+          // Fetch explicit identification structural keys for checking ownership 
+          const loggedInDoctorId = String(user.doctorId || user.id || '').trim();
+          const prescriptionDoctorId = String(record.doctor ? (record.doctor.doctorId || record.doctor.id || '') : '').trim();
+
+          // Conditional Control: Show 'Update' button only if user is a doctor AND owns this prescription record
+          let actionButtonsHtml = '';
+          if (isDoctor && loggedInDoctorId !== '' && loggedInDoctorId === prescriptionDoctorId) {
+            actionButtonsHtml = `
+              <div class="d-flex flex-column gap-2">
+                <button class="btn btn-secondary-theme btn-sm px-3 py-2 w-100" 
+                        onclick="location.href='view_prescription.html?id=${record.prescriptionId}'">
+                  <i class="bi bi-file-earmark-medical me-1"></i>View Document
+                </button>
+                <button class="btn btn-outline-success btn-sm px-3 py-2 w-100" 
+                        onclick="location.href='update_prescription.html?id=${record.prescriptionId}&doctorId=${loggedInDoctorId}'">
+                  <i class="bi bi-pencil-square me-1"></i>Update Prescription
+                </button>
+              </div>
+            `;
+          } else {
+            actionButtonsHtml = `
+              <button class="btn btn-secondary-theme btn-sm px-3 py-2 w-100" 
+                      onclick="location.href='view_prescription.html?id=${record.prescriptionId}'">
+                <i class="bi bi-file-earmark-medical me-1"></i>View Document
+              </button>
+            `;
+          }
+
+          const cardDiv = document.createElement('div');
+          cardDiv.className = "card p-4 history-card border-start border-primary border-4";
+          cardDiv.style.borderLeftColor = "#1a56db" + " !important";
+
+          cardDiv.innerHTML = `
+            <div class="row align-items-center g-3">
+              <div class="col-md-9">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                  <span class="badge px-2.5 py-1.5" style="background-color: #1e3a5f !important; font-weight: 600;">#PRE-${record.prescriptionId}</span>
+                  <span class="receipt-timestamp"><i class="bi bi-calendar-event me-1"></i>${displayDate}</span>
+                  <span class="text-secondary small ms-sm-2"><i class="bi bi-person-workspace me-1"></i>By: <strong class="text-dark">${record.doctor ? record.doctor.name : 'Attending Specialist'}</strong></span>
+                </div>
+                
+                <div class="m-0">
+                  <span class="view-label d-block mb-0.5">Clinical Diagnosis</span>
+                  <div class="view-value text-danger" style="font-size: 1.1rem; font-weight: 700;">${record.diagnosis || 'General Observation Check'}</div>
+                </div>
+              </div>
+
+              <div class="col-md-3 text-md-end">
+                ${actionButtonsHtml}
+              </div>
+            </div>
+          `;
+
+          timelineContainer.appendChild(cardDiv);
+        });
+
+        document.getElementById('historyLoadingState').classList.add('d-none');
+        document.getElementById('historyContentArea').classList.remove('d-none');
+
+      } catch (err) {
+        console.error("Timeline Processing Failure Error Condition Context Exception:", err);
+        document.getElementById('historyLoadingState').innerHTML = `
+          <div class='alert alert-danger shadow-sm border-start border-danger border-4 m-0'>
+            <i class="bi bi-exclamation-octagon-fill me-2"></i><strong>Execution fault:</strong> ${err.message}
+          </div>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchPatientHistory);
+  </script>
+</body>
+
+</html>

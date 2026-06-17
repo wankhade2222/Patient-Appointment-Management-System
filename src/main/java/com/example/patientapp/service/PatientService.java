@@ -85,4 +85,9 @@ public class PatientService {
                 .map(AppointmentResponse::from)
                 .collect(Collectors.toList());
     }
+    
+    public Patient getPatientById(Long patientId) {
+        return patientRepository.findById(patientId)
+                .orElseThrow(() -> new RuntimeException("Patient profile records not found for ID: " + patientId));
+    }
 }

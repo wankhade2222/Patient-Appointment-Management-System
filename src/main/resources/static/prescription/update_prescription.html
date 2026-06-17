@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update Prescription</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style1.css">
+</head>
+<body>
+  <div id="global-navbar"></div>
+  <div class="container py-4">
+    <div class="page-header mb-4">
+      <h2><i class="bi bi-pencil-square"></i> Update Existing Prescription</h2>
+    </div>
+    <form id="prescriptionForm" onsubmit="handleSubmit(event)">
+      <div class="row g-4">
+        <div class="col-12">
+          <div class="card p-4 bg-light">
+            <h5 class="card-title mb-3 text-muted"><i class="bi bi-lock-fill"></i> Patient Case Information</h5>
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">Appointment ID (Read-Only)</label>
+                <input type="number" id="appointmentId" class="form-control" readonly>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Doctor ID (Read-Only)</label>
+                <input type="number" id="doctorId" class="form-control" readonly>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Diagnosis (Read-Only)</label>
+                <input type="text" id="diagnosis" class="form-control" readonly>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Patient Name (Read-Only)</label>
+                <input type="text" id="patientName" class="form-control" readonly>
+              </div>
+              <div class="col-12 mt-3">
+                <label class="form-label">Remarks (Editable)</label>
+                <textarea id="remarks" class="form-control" rows="4"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="card-title m-0 text-primary"><i class="bi bi-capsule"></i> Medication Schedule (Editable)</h5>
+              <button type="button" class="btn btn-secondary-theme btn-sm px-3" onclick="addMedicineRow()">
+                <i class="bi bi-plus-lg"></i> Add Medicine
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-borderless align-middle" id="medicinesTable">
+                <thead>
+                  <tr class="border-bottom">
+                    <th style="width: 25%;">Medicine Name</th>
+                    <th style="width: 15%;">Duration (Days)</th>
+                    <th style="width: 25%;">Dosing Schedule (Frequency)</th>
+                    <th style="width: 25%;">Special Instructions</th>
+                    <th style="width: 10%;" class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="medicineContainer"></tbody>
+              </table>
+            </div>
+            <div class="border-top pt-4 mt-2 text-end">
+              <div id="successAlert" class="alert alert-success d-none py-2 px-3 mb-3 text-center small" role="alert" style="max-width: 350px; margin-left: auto;">
+                <i class="bi bi-check-circle-fill me-2"></i> Prescription updated successfully.
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary-theme px-4" onclick="history.back()">Cancel</button>
+                <button type="submit" class="btn btn-primary-theme px-5">
+                  <i class="bi bi-cloud-arrow-up"></i> Save & Update
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <script src="../navbar.js"></script>
+  <script>
+    const API_BASE_URL = "http://localhost:8081/api/prescriptions";
+    let prescriptionId = null;
+    let doctorIdFromUrl = null;
+
+    function addMedicineRow(data = {}) {
+      const container = document.getElementById('medicineContainer');
+      const rowId = 'row_' + Date.now() + Math.random().toString(36).substr(2, 5);
+      const tr = document.createElement('tr');
+      tr.id = rowId;
+      tr.className = "border-bottom";
+      tr.innerHTML = `
+        <td>
+          <input type="text" class="form-control medicineName" placeholder="e.g., Dolo" minlength="4" value="${data.medicineName || ''}" required oninput="validateMedicineName(this)">
+          <div class="text-danger small mt-1 medicine-name-error" style="display: none;">Medicine name must be at least 4 characters long.</div>
+        </td>
+        <td><input type="number" class="form-control numberOfDays" placeholder="Days" min="1" value="${data.numberOfDays || ''}" required></td>
+        <td>
+          <div class="checkbox-group px-1 flex-column align-items-start">
+            <div class="d-flex gap-2">
+              <div class="form-check"><input class="form-check-input morning-chk" type="checkbox" ${data.morning === true ? 'checked' : ''} onchange="validateCheckboxes(this)"><label class="form-check-label small">Morning</label></div>
+              <div class="form-check"><input class="form-check-input afternoon-chk" type="checkbox" ${data.afternoon === true ? 'checked' : ''} onchange="validateCheckboxes(this)"><label class="form-check-label small">Noon</label></div>
+              <div class="form-check"><input class="form-check-input night-chk" type="checkbox" ${data.night === true ? 'checked' : ''} onchange="validateCheckboxes(this)"><label class="form-check-label small">Night</label></div>
+            </div>
+            <div class="text-danger small mt-1 checkbox-error" style="display: none;">Select at least one option</div>
+          </div>
+        </td>
+        <td><input type="text" class="form-control instructions" placeholder="e.g., After food" value="${data.instructions || ''}"></td>
+        <td class="text-center">
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeMedicineRow('${rowId}')"><i class="bi bi-trash3"></i></button>
+        </td>
+      `;
+      container.appendChild(tr);
+    }
+
+    function removeMedicineRow(id) {
+      const rowsCount = document.querySelectorAll('#medicineContainer tr').length;
+      if(rowsCount > 1) {
+        document.getElementById(id).remove();
+      } else {
+        alert("Prescriptions require a minimum of one medication allocation row.");
+      }
+    }
+
+    function validateMedicineName(input) {
+      const errorDiv = input.closest('td').querySelector('.medicine-name-error');
+      if (input.value.trim().length < 4) {
+        errorDiv.style.display = 'block';
+      } else {
+        errorDiv.style.display = 'none';
+      }
+    }
+
+    function validateCheckboxes(checkbox) {
+      const container = checkbox.closest('td');
+      const isMorning = container.querySelector('.morning-chk').checked;
+      const isAfternoon = container.querySelector('.afternoon-chk').checked;
+      const isNight = container.querySelector('.night-chk').checked;
+      const errorDiv = container.querySelector('.checkbox-error');
+      if (!isMorning && !isAfternoon && !isNight) {
+        errorDiv.style.display = 'block';
+      } else {
+        errorDiv.style.display = 'none';
+      }
+    }
+
+    async function initializeUpdateForm() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const currentUrl = window.location.href;
+      const idMatch = currentUrl.match(/\/prescriptions\/(\d+)/);
+      prescriptionId = idMatch ? idMatch[1] : urlParams.get('id');
+      doctorIdFromUrl = urlParams.get('doctorId');
+      if (!prescriptionId || !doctorIdFromUrl) {
+        alert("Missing context parameters. Required format: update_prescription.html?id=7&doctorId=11");
+        return;
+      }
+      try {
+        const response = await fetch(`${API_BASE_URL}/${prescriptionId}`);
+        if (!response.ok) throw new Error("Could not load current prescription metadata from database cluster.");
+        const data = await response.json();
+        document.getElementById('appointmentId').value = data.appointment ? data.appointment.appointmentId : '';
+        document.getElementById('doctorId').value = doctorIdFromUrl;
+        document.getElementById('diagnosis').value = data.diagnosis || '';
+        document.getElementById('patientName').value = data.patient ? data.patient.name : '';
+        document.getElementById('remarks').value = data.remarks || '';
+        const container = document.getElementById('medicineContainer');
+        container.innerHTML = '';
+        if (data.items && data.items.length > 0) {
+          data.items.forEach(item => addMedicineRow(item));
+        } else {
+          addMedicineRow();
+        }
+      } catch (error) {
+        console.error("Initialization failure context snapshot:", error);
+        alert(`Error loading data details: ${error.message}`);
+      }
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+      const rows = document.querySelectorAll('#medicineContainer tr');
+      const itemsPayload = [];
+      let validationPassed = true;
+
+      rows.forEach(row => {
+        const nameInput = row.querySelector('.medicineName');
+        const medName = nameInput.value.trim();
+        const isMorning = row.querySelector('.morning-chk').checked;
+        const isAfternoon = row.querySelector('.afternoon-chk').checked;
+        const isNight = row.querySelector('.night-chk').checked;
+        const nameError = row.querySelector('.medicine-name-error');
+        const checkboxError = row.querySelector('.checkbox-error');
+
+        if (medName.length < 4) {
+          nameError.style.display = 'block';
+          validationPassed = false;
+        } else {
+          nameError.style.display = 'none';
+        }
+
+        if (!isMorning && !isAfternoon && !isNight) {
+          checkboxError.style.display = 'block';
+          validationPassed = false;
+        } else {
+          checkboxError.style.display = 'none';
+        }
+
+        if (validationPassed) {
+          itemsPayload.push({
+            medicineName: medName,
+            instructions: row.querySelector('.instructions').value.trim(),
+            morning: isMorning,
+            numberOfDays: parseInt(row.querySelector('.numberOfDays').value, 10),
+            afternoon: isAfternoon,
+            night: isNight
+          });
+        }
+      });
+
+      if (!validationPassed) return;
+
+      const updatedPrescriptionBody = {
+        prescriptionId: parseInt(prescriptionId, 10),
+        diagnosis: document.getElementById('diagnosis').value.trim(),
+        remarks: document.getElementById('remarks').value.trim(),
+        items: itemsPayload
+      };
+
+      const updateRequestUrl = `${API_BASE_URL}/${prescriptionId}?doctorId=${doctorIdFromUrl}`;
+      try {
+        const response = await fetch(updateRequestUrl, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(updatedPrescriptionBody)
+        });
+        if (!response.ok) {
+          const errMsg = await response.text();
+          throw new Error(errMsg || "Failed to commit modifications to system records.");
+        }
+        
+        const successAlert = document.getElementById('successAlert');
+        successAlert.classList.remove('d-none');
+        
+        setTimeout(() => {
+          window.location.href = `view_prescription.html?id=${prescriptionId}`;
+        }, 2000);
+
+      } catch (error) {
+        console.error("PUT execution exception:", error);
+        alert(`Update validation failed: ${error.message}`);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeUpdateForm);
+  </script>
+</body>
+</html>

@@ -37,4 +37,5 @@ public class BlockedSlot {
     private LocalDate blockedDate;
 
     private LocalTime timeSlot;
+    private String reason;
 }

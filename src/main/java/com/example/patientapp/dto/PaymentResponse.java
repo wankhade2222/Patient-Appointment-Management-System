@@ -1,12 +1,14 @@
 package com.example.patientapp.dto;
+ 
 import com.example.patientapp.model.Payment;
 import com.example.patientapp.model.PaymentStatus;
 import lombok.Data;
-
+ 
 import java.time.LocalDateTime;
+ 
 @Data
 public class PaymentResponse {
-	private Long paymentId;
+    private Long paymentId;
     private Long appointmentId;
     private String patientName;
     private String doctorName;
@@ -17,17 +19,14 @@ public class PaymentResponse {
     private PaymentStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-
+ 
     /**
-     * Converts a Payment entity to this DTO.
+     * Converts a Payment entity to this DTO safely.
      * Called in PaymentService — never in the controller.
      */
     public static PaymentResponse from(Payment payment) {
         PaymentResponse res = new PaymentResponse();
         res.setPaymentId(payment.getPaymentId());
-        res.setAppointmentId(payment.getAppointment().getAppointmentId());
-        res.setPatientName(payment.getAppointment().getPatient().getName());
-        res.setDoctorName(payment.getAppointment().getDoctor().getName());
         res.setRazorpayOrderId(payment.getRazorpayOrderId());
         res.setRazorpayPaymentId(payment.getRazorpayPaymentId());
         res.setAmount(payment.getAmount());
@@ -35,6 +34,20 @@ public class PaymentResponse {
         res.setStatus(payment.getStatus());
         res.setCreatedAt(payment.getCreatedAt());
         res.setUpdatedAt(payment.getUpdatedAt());
+        // Safe null-checks to prevent NullPointerExceptions during mapping
+        if (payment.getAppointment() != null) {
+            res.setAppointmentId(payment.getAppointment().getAppointmentId());
+            if (payment.getAppointment().getPatient() != null) {
+                res.setPatientName(payment.getAppointment().getPatient().getName());
+            } else {
+                res.setPatientName("Unknown Patient");
+            }
+            if (payment.getAppointment().getDoctor() != null) {
+                res.setDoctorName(payment.getAppointment().getDoctor().getName());
+            } else {
+                res.setDoctorName("Unknown Doctor");
+            }
+        }
         return res;
     }
 }
