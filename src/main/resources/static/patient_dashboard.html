@@ -205,10 +205,10 @@
     <div class="welcome-banner mb-4">
       <h2 id="welcomeText">Welcome back! ��</h2>
       <p>Manage your appointments and health records easily.</p>
-      <div class="emoji">��</div>
+      <!--<div class="emoji">��</div>-->
     </div>
  
-    <div class="row g-3 mb-4">
+   <!-- <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
         <div class="stat-card">
           <div class="icon-box" style="background:#eff6ff;color:#1a56db;">
@@ -241,22 +241,22 @@
           <div><h4 id="statCanceled">-</h4><p>Canceled</p></div>
         </div>
       </div>
-    </div>
+    </div> -->
  
     <h5 class="fw-bold mb-3" style="color:#1f2937;">
       <i class="bi bi-lightning-charge"></i> Quick Actions
     </h5>
     <div class="row g-3 mb-4">
  
-      <div class="col-md-3">
-        <a href="#specialists-section" class="action-card">
-          <div class="icon-box" style="background:#dbeafe;color:#1d4ed8;">
-            <i class="bi bi-calendar-plus"></i>
-          </div>
-          <h5>Book Appointment</h5>
-          <p>Find a doctor and book a new appointment slot</p>
-        </a>
-      </div>
+		<div class="col-md-3">
+		    <a href="#" onclick="scrollToSpecialists(event)" class="action-card">
+		        <div class="icon-box" style="background:#dbeafe;color:#1d4ed8;">
+		            <i class="bi bi-calendar-plus"></i>
+		        </div>
+		        <h5>Book Appointment</h5>
+		        <p>Find a doctor and book a new appointment slot</p>
+		    </a>
+		</div>
  
       <div class="col-md-3">
         <a href="view_appointments.html" class="action-card">
@@ -387,7 +387,7 @@
      // }
  
       refreshProfileUI(user);
-      loadDashboardStats();
+     // loadDashboardStats();
       loadAvailableDoctors();
  
       const activeId = user.id || user.patientId || '';
@@ -404,23 +404,23 @@
     // ═══════════════════════════════════════
     //  Load Dashboard Metrics Statistics
     // ═══════════════════════════════════════
-    async function loadDashboardStats() {
-      try {
-        const res = await authFetch(`${API_BASE}/appointments/my`);
-        if (!res || !res.ok) throw new Error('Failed to load metric analytics.');
+   // async function loadDashboardStats() {
+     // try {
+       // const res = await authFetch(`${API_BASE}/appointments/my`);
+        //if (!res || !res.ok) throw new Error('Failed to load metric analytics.');
  
-        const data = await res.json();
-        const appointments = Array.isArray(data) ? data : [];
+       // const data = await res.json();
+       // const appointments = Array.isArray(data) ? data : [];
  
-        updateStats(appointments);
-      } catch (err) {
-        console.error(err);
-        document.getElementById('statTotal').textContent = '0';
-        document.getElementById('statBooked').textContent = '0';
-        document.getElementById('statCompleted').textContent = '0';
-        document.getElementById('statCanceled').textContent = '0';
-      }
-    }
+ //       updateStats(appointments);
+   //   } catch (err) {
+     //   console.error(err);
+      //  document.getElementById('statTotal').textContent = '0';
+      //  document.getElementById('statBooked').textContent = '0';
+       // document.getElementById('statCompleted').textContent = '0';
+      //  document.getElementById('statCanceled').textContent = '0';
+     // }
+   // }
  
     function updateStats(appointments) {
       const total     = appointments.length;
@@ -719,6 +719,22 @@
       const hour12 = h % 12 || 12;
       return `${hour12}:${m.toString().padStart(2, '0')} ${ampm}`;
     }
+	
+	function scrollToSpecialists(event) {
+	    event.preventDefault();
+	    const section = document.getElementById('specialists-section');
+	    
+	    // Smooth scroll
+	    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	    
+	    // Highlight effect — glow briefly to draw attention
+	    section.style.transition = 'box-shadow 0.4s ease';
+	    section.style.boxShadow = '0 0 0 4px rgba(26, 86, 219, 0.4), 0 8px 24px rgba(26, 86, 219, 0.2)';
+	    
+	    setTimeout(() => {
+	        section.style.boxShadow = '0 2px 12px rgba(0,0,0,0.04)';
+	    }, 1500);
+	}
   </script>
 </body>
 </html>

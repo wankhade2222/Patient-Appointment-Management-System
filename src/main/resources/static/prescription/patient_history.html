@@ -182,12 +182,6 @@
       <h2 class="m-0"><i class="bi bi-clock-history me-2"></i>Patient Medical History</h2>
     </div>
 
-    <div id="authErrorBlock" class="alert alert-danger p-5 rounded-4 shadow-sm text-center d-none" role="alert">
-      <i class="bi bi-shield-slash-fill display-4 d-block mb-3 text-danger"></i>
-      <h4 class="alert-heading fw-bold">Access Denied!</h4>
-      <p class="mb-0">Security Violation: You are not authorized to access this data...</p>
-    </div>
-
     <div id="authorizedViewContainer">
       <div class="card p-4 mb-4 d-none" id="patientInfoCard">
         <div class="row align-items-center g-3">
@@ -229,43 +223,40 @@
     const HISTORY_API_URL = "http://localhost:8081/api/prescriptions/patient";
 
     async function fetchPatientHistory() {
-      // 1. Fetch authenticated core storage map data structural parameters
+      // ✅ Get session if available (for showing Update button to owner doctor)
+      // but DO NOT redirect if missing — anyone can view
       let user = null;
-      const storedData = localStorage.getItem('loggedInDoctor');
-      if (storedData) {
-        user = JSON.parse(storedData);
+      const doctorData  = localStorage.getItem('loggedInDoctor');
+      const patientData = localStorage.getItem('loggedInPatient');
+
+      if (doctorData) {
+        user = JSON.parse(doctorData);
+      } else if (patientData) {
+        user = JSON.parse(patientData);
       }
 
-      // Check for active login session presence footprint token objects
-      if (!user) {
-        window.location.href = 'login.html';
-        return;
-      }
+      // ✅ Check if user is a doctor (for showing Update button)
+      const isDoctor = user && user.doctorId !== undefined
+                       && user.doctorId !== null
+                       && String(user.doctorId).trim() !== '';
+      console.log("isDoctor:", isDoctor);
 
-      const sessionPatientId = String(user.patientId || '').trim();
-
-      // 2. Parse exact matching parameter keys out of target browser search parameters
+      // ✅ Get patientId from URL
       const urlParams = new URLSearchParams(window.location.search);
       const targetPatientId = urlParams.get('patientId');
 
-      // 3. Strict Verification Layer: Fires directly on every single execution reload context cycle
-      const isDoctor = user.doctorId !== undefined && user.doctorId !== null && String(user.doctorId).trim() !== '';
-      console.log("isdoctor:" + isDoctor);
-      const isMatchingPatient = targetPatientId !== null && String(targetPatientId).trim() === sessionPatientId;
-      console.log(isMatchingPatient);
-      if (!isDoctor && !isMatchingPatient) {
-
-        document.getElementById('authorizedViewContainer').classList.add('d-none');
-        document.getElementById('authErrorBlock').classList.remove('d-none');
-        document.getElementById('historyLoadingState').classList.add('d-none');
-
-        alert("Security Exception: Access Denied!");
+      if (!targetPatientId) {
+        document.getElementById('historyLoadingState').innerHTML = `
+          <div class='alert alert-warning shadow-sm border-start border-warning border-4 m-0'>
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Missing Patient ID:</strong> Please provide a patientId in the URL.
+          </div>`;
         return;
       }
 
       try {
         const networkUrl = `${HISTORY_API_URL}/${targetPatientId}`;
-        console.log("Getting your data:", networkUrl);
+        console.log("Getting data:", networkUrl);
 
         const response = await fetch(networkUrl);
         if (!response.ok) throw new Error("Unable to retrieve data from db...");
@@ -282,7 +273,7 @@
           return;
         }
 
-        // Complete Patient Identity Profile Render
+        // Render patient info
         const basePatientObj = prescriptionsList[0].patient;
         document.getElementById('txtPatientName').textContent = basePatientObj.name;
         document.getElementById('txtPatientId').textContent = basePatientObj.patientId;
@@ -290,7 +281,7 @@
         document.getElementById('txtPatientEmail').textContent = basePatientObj.email || 'N/A';
         document.getElementById('patientInfoCard').classList.remove('d-none');
 
-        // Render Dynamic Record Lists
+        // Render timeline
         const timelineContainer = document.getElementById('prescriptionsTimelineContainer');
         timelineContainer.innerHTML = '';
 
@@ -299,14 +290,18 @@
           if (record.prescribedDate) {
             const dateParts = record.prescribedDate.split('-');
             const conversionDateObj = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
-            displayDate = conversionDateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' }).toUpperCase();
+            displayDate = conversionDateObj.toLocaleDateString('en-US', {
+              year: 'numeric', month: 'short', day: '2-digit'
+            }).toUpperCase();
           }
 
-          // Fetch explicit identification structural keys for checking ownership 
-          const loggedInDoctorId = String(user.doctorId || user.id || '').trim();
-          const prescriptionDoctorId = String(record.doctor ? (record.doctor.doctorId || record.doctor.id || '') : '').trim();
+          // ✅ Get doctor IDs to check ownership for Update button
+          const loggedInDoctorId = user ? String(user.doctorId || user.id || '').trim() : '';
+          const prescriptionDoctorId = String(record.doctor
+            ? (record.doctor.doctorId || record.doctor.id || '')
+            : '').trim();
 
-          // Conditional Control: Show 'Update' button only if user is a doctor AND owns this prescription record
+          // ✅ Show Update button only if logged-in doctor owns this prescription
           let actionButtonsHtml = '';
           if (isDoctor && loggedInDoctorId !== '' && loggedInDoctorId === prescriptionDoctorId) {
             actionButtonsHtml = `
@@ -332,7 +327,7 @@
 
           const cardDiv = document.createElement('div');
           cardDiv.className = "card p-4 history-card border-start border-primary border-4";
-          cardDiv.style.borderLeftColor = "#1a56db" + " !important";
+          cardDiv.style.borderLeftColor = "#1a56db !important";
 
           cardDiv.innerHTML = `
             <div class="row align-items-center g-3">
@@ -362,10 +357,11 @@
         document.getElementById('historyContentArea').classList.remove('d-none');
 
       } catch (err) {
-        console.error("Timeline Processing Failure Error Condition Context Exception:", err);
+        console.error("Timeline error:", err);
         document.getElementById('historyLoadingState').innerHTML = `
           <div class='alert alert-danger shadow-sm border-start border-danger border-4 m-0'>
-            <i class="bi bi-exclamation-octagon-fill me-2"></i><strong>Execution fault:</strong> ${err.message}
+            <i class="bi bi-exclamation-octagon-fill me-2"></i>
+            <strong>Execution fault:</strong> ${err.message}
           </div>`;
       }
     }

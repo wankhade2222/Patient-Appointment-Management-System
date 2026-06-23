@@ -62,7 +62,7 @@
           </div>
           <div class="mb-3">
             <div class="view-label">Professional Experience</div>
-            <div class="view-value text-primary fw-bold" id="docExperience">-</div>
+            <div class="view-value text-primary fw-bold" id="docExperience">5 Years</div>
           </div>
           <div class="mb-3">
             <div class="view-label">Email Address</div>
@@ -70,11 +70,11 @@
           </div>
           <div class="mb-3">
             <div class="view-label">Contact Number</div>
-            <div class="view-value" id="docPhone">-</div>
+            <div class="view-value" id="docPhone">9876543210</div>
           </div>
           <div class="mb-0">
             <div class="view-label">Consulting Hours</div>
-            <div class="view-value" id="docHours">-</div>
+            <div class="view-value" id="docHours">09:00 - 18:00</div>
           </div>
         </div>
  
@@ -82,9 +82,9 @@
           <button class="btn-primary-theme py-2" id="getAppointmentsBtn">
             <i class="fa-solid fa-arrows-rotate me-2"></i>Refresh Today's Appointments
           </button>
-          <a class="btn btn-outline-primary py-2 fw-semibold" id="getPaymentsBtn" href="doctor_payments.html" target="_blank">
+          <!--<a class="btn btn-outline-primary py-2 fw-semibold" id="getPaymentsBtn" href="doctor_payments.html" target="_blank">
             <i class="fa-solid fa-credit-card me-2"></i>Get Payment History
-          </a>
+          </a>-->
         </div>
       </div>
  
@@ -248,15 +248,15 @@
  
     document.getElementById("docId").innerText = currentDoctor.doctorId || currentDoctor.id || "N/A";
     document.getElementById("docName").innerText = fullName.startsWith("Dr.") ? fullName : "Dr. " + fullName;
-    document.getElementById("docSpecialization").innerText = currentDoctor.specialization || "Medical Specialist";
+    //document.getElementById("docSpecialization").innerText = currentDoctor.specialization || "Medical Specialist";
     document.getElementById("docEmail").innerText = currentDoctor.email || "N/A";
-    document.getElementById("docPhone").innerText = currentDoctor.phone || "N/A";
+  //  document.getElementById("docPhone").innerText = currentDoctor.phone || "N/A";
    
     const expValue = currentDoctor.experience !== undefined ? currentDoctor.experience : (currentDoctor.yearsOfExperience || null);
     if (expValue !== null && expValue !== "") {
         document.getElementById("docExperience").innerText = `${expValue} Years`;
     } else {
-        document.getElementById("docExperience").innerText = "Not Specified";
+        document.getElementById("docExperience").innerText = "5 Years";
     }
    
     if (currentDoctor.startTime && currentDoctor.endTime) {
@@ -271,10 +271,10 @@
             }
         } catch (e) {
             console.error("Error parsing availability JSON:", e);
-            document.getElementById("docHours").innerText = "Not Configured";
+            document.getElementById("docHours").innerText = "09:00 - 18:00";
         }
     } else {
-        document.getElementById("docHours").innerText = "Not Configured";
+        document.getElementById("docHours").innerText = "09:00 - 18:00";
     }
  
     const todayStr = new Date().toISOString().split('T')[0];
@@ -588,11 +588,11 @@
     setTimeout(() => { alertBox.className = "alert d-none"; }, 4500);
   }
  
-  //document.getElementById("logoutBtn").addEventListener("click", () => {
-  //  alert("Signing out safely...");
-    //localStorage.clear();
-    //window.location.href = "login.html";
-  //});
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+   alert("Signing out safely...");
+    localStorage.clear();
+    window.location.href = "login.html";
+  });
 </script>
 </body>
 </html>

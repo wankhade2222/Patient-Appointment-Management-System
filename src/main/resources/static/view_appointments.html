@@ -136,9 +136,9 @@
             <div style="font-size:0.7rem;color:#6b7280;">Patient</div>
           </div>
         </div>
-        <button class="btn btn-logout" onclick="logout()">
+       <!-- <button class="btn btn-logout" onclick="logout()">
           <i class="bi bi-box-arrow-right"></i> Logout
-        </button>
+        </button>-->
       </div>
     </div>
   </nav>
@@ -157,9 +157,9 @@
           </ol>
         </nav>
       </div>
-      <a href="patient_dashboard.html" class="btn btn-primary rounded-3">
+      <!--<a href="patient_dashboard.html" class="btn btn-primary rounded-3">
         <i class="bi bi-plus-circle"></i> Book New
-      </a>
+      </a> -->
     </div>
 
     <!-- ===== STATS ROW ===== -->
@@ -252,9 +252,9 @@
         <div class="empty-state" id="emptyState" style="display:none;">
           <i class="bi bi-calendar-x"></i>
           <p>No appointments found.</p>
-          <a href="book_appointment.html" class="btn btn-primary rounded-3 mt-2">
+         <!-- <a href="book_appointment.html" class="btn btn-primary rounded-3 mt-2">
             <i class="bi bi-plus-circle"></i> Book Your First Appointment
-          </a>
+          </a>-->
         </div>
 
         <!-- Error State -->
@@ -465,13 +465,13 @@
                     <i class="bi bi-x-lg"></i> Cancel
                   </a>`;
         case 'PENDING_PAYMENT':
-          return `<a href="book_appointment.html"
+          return `<a href="book_appointment.html?doctorId=${apt.doctorId}"
                      class="btn btn-action btn-paynow">
                     <i class="bi bi-credit-card"></i> Pay Now
                   </a>`;
         case 'FAILED':
         case 'CANCELED':
-          return `<a href="book_appointment.html"
+          return `<a href="book_appointment.html?doctorId=${apt.doctorId}"
                      class="btn btn-action btn-rebook">
                     <i class="bi bi-arrow-repeat"></i> Rebook
                   </a>`;
